@@ -8,25 +8,24 @@
         
         <!-- Navigation Header -->
         <div class="navigation-header">
-          <button class="back-button" (click)="goBack()" [attr.aria-label]="'Retour à la liste des exercices'">
+          <button type="button" class="back-button" (click)="goBack()" aria-label="Retour à la liste des exercices">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
-            <span>Retour</span>
+            <span>Exercices</span>
           </button>
           
           <div class="header-actions">
-            <button class="action-btn" (click)="shareExercise()" title="Partager cet exercice">
+            <button type="button" class="action-btn" (click)="shareExercise()" aria-label="Partager cet exercice" title="Partager cet exercice">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
                 <polyline points="16,6 12,2 8,6"/>
                 <line x1="12" y1="2" x2="12" y2="15"/>
               </svg>
             </button>
-            <button class="action-btn favorite-btn" 
-                    [class.active]="isFavorite" 
-                    (click)="toggleFavorite()"
-                    title="{{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
+            <button type="button" class="action-btn favorite-btn" [class.active]="isFavorite"
+                    (click)="toggleFavorite()" aria-label="Favori" [attr.aria-pressed]="isFavorite"
+                    [title]="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'">
               <svg width="20" height="20" viewBox="0 0 24 24" 
                    [attr.fill]="isFavorite ? 'currentColor' : 'none'" 
                    stroke="currentColor" stroke-width="2">
@@ -36,63 +35,22 @@
           </div>
         </div>
 
-        <!-- Exercise Meta Info -->
-        <div class="exercise-meta-info">
-          <div class="meta-badges">
-            <div class="difficulty-badge" [attr.data-level]="exercise.difficulty">
-                            <span class="badge-text">{{ getDifficultyLabel(exercise.difficulty) }}</span>
-            </div>
-            <div class="body-part-badge" [attr.data-body-part]="exercise.bodyPart">
-              <app-icon class="badge-icon" [name]="getBodyPartIcon(exercise.bodyPart)" [size]="13"></app-icon>
-              <span class="badge-text">{{ getBodyPartLabel(exercise.bodyPart) }}</span>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Enhanced Title Section -->
         <div class="title-section">
           <h1 class="exercise-title">{{ exercise.name }}</h1>
-          <p class="exercise-description" *ngIf="exercise.description">
-            {{ exercise.description }}
-          </p>
+          <p class="exercise-description" *ngIf="exercise.description">{{ exercise.description }}</p>
         </div>
 
-        <!-- Enhanced Quick Stats -->
-        <div class="quick-stats-grid">
-          <div class="stat-card" *ngIf="exercise.duration">
-            <div class="stat-icon"><app-icon name="clock"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ exercise.duration }}</span>
-              <span class="stat-label">minutes</span>
-            </div>
+        <dl class="exercise-facts">
+          <div><dt>Zone ciblée</dt><dd>{{ getBodyPartLabel(exercise.bodyPart) }}</dd></div>
+          <div><dt>Niveau</dt><dd>{{ getDifficultyLabel(exercise.difficulty) }}</dd></div>
+          <div *ngIf="exercise.duration"><dt>Durée</dt><dd>{{ exercise.duration }} min</dd></div>
+          <div *ngIf="exercise.equipmentNeeded && exercise.equipmentNeeded !== 'none'">
+            <dt>Équipement</dt><dd>{{ exercise.equipmentNeeded }}</dd>
           </div>
-          
-          <div class="stat-card">
-            <div class="stat-icon"><app-icon name="target"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ getDifficultyLabel(exercise.difficulty) }}</span>
-              <span class="stat-label">niveau</span>
-            </div>
+          <div *ngIf="exercise.estimatedCaloriesPerMinute">
+            <dt>Dépense estimée</dt><dd>{{ exercise.estimatedCaloriesPerMinute }} cal/min</dd>
           </div>
-          
-          <div class="stat-card" *ngIf="exercise.instructions && exercise.instructions.length">
-            <!-- L'icone etait un CRAYON, le pictogramme de l'edition, pour
-                 compter des etapes d'execution. -->
-            <div class="stat-icon"><app-icon name="clipboard"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ exercise.instructions.length }}</span>
-              <span class="stat-label">étapes</span>
-            </div>
-          </div>
-          
-          <div class="stat-card" *ngIf="exercise.estimatedCaloriesPerMinute">
-            <div class="stat-icon"><app-icon name="flame"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ exercise.estimatedCaloriesPerMinute }}</span>
-              <span class="stat-label">cal/min</span>
-            </div>
-          </div>
-        </div>
+        </dl>
       </div>
     </div>
 
@@ -106,8 +64,7 @@
         <div class="video-section-card">
           <div class="card-header">
             <h2 class="section-title">
-              <span class="title-icon"><app-icon name="video"></app-icon></span>
-              <span>Démonstration vidéo</span>
+              Démonstration vidéo
             </h2>
             <div class="video-status" *ngIf="exercise.videoUrl && (videoError || videoLoading)">
               <div class="status-indicator" 
@@ -154,14 +111,7 @@
             <ng-template #noVideoTemplate>
               <div class="no-video-placeholder">
                 <div class="no-video-content">
-                  <div class="no-video-icon">
-                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                      <path d="M23 7l-7 5 7 5V7z"/>
-                      <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
-                    </svg>
-                  </div>
-                  <h3 *ngIf="videoError">Erreur de chargement vidéo</h3>
-                  <h3 *ngIf="!exercise.videoUrl && !videoError">Démonstration vidéo non disponible</h3>
+                  <p *ngIf="!videoError">Démonstration indisponible pour cet exercice.</p>
                   <p *ngIf="videoError">La vidéo n'a pas pu être chargée. Vérifiez votre connexion.</p>
                   <div class="no-video-actions">
                     <button class="btn btn-primary" (click)="retryVideo()" *ngIf="videoError">
@@ -178,72 +128,25 @@
         <div class="instructions-section-card">
           <div class="card-header">
             <h2 class="section-title">
-              <span class="title-icon"><app-icon name="clipboard"></app-icon></span>
-              <span>Instructions détaillées</span>
+              {{ exercise.instructions?.length ? 'Le mouvement' : 'Repères généraux' }}
             </h2>
-            <div class="instruction-controls" *ngIf="getTotalInstructions() > 1">
-              <button class="control-btn" 
-                      (click)="toggleAutoPlay()"
-                      [class.active]="autoPlayInstructions">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polygon points="5 3 19 12 5 21 5 3"/>
-                </svg>
-                <span>Auto</span>
-              </button>
-              <button class="control-btn" 
-                      (click)="toggleVoiceInstructions()"
-                      [class.active]="voiceInstructionsEnabled"
-                      *ngIf="speechSynthesisSupported">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                  <line x1="12" y1="19" x2="12" y2="23"/>
-                  <line x1="8" y1="23" x2="16" y2="23"/>
-                </svg>
-                <span>Voix</span>
-              </button>
-            </div>
           </div>
-          
+
           <div class="instructions-content">
-            <div class="instruction-steps" *ngIf="exercise.instructions && exercise.instructions.length > 0; else defaultInstructions">
-              <div class="instruction-step" 
-                   *ngFor="let instruction of exercise.instructions; let i = index"
-                   [class.active]="currentInstructionStep === i"
-                   [class.completed]="i < currentInstructionStep"
-                   (click)="setCurrentInstructionStep(i)">
-                <div class="step-indicator">
-                  <span *ngIf="i < currentInstructionStep" class="completed-icon"><app-icon name="check"></app-icon></span>
-                  <span *ngIf="i >= currentInstructionStep" class="step-number">{{ i + 1 }}</span>
-                </div>
-                <div class="step-content">
-                  <p class="step-text">{{ instruction }}</p>
-                  <div class="step-progress" *ngIf="currentInstructionStep === i && autoPlayInstructions">
-                    <div class="progress-bar">
-                      <div class="progress-fill" [style.width.%]="instructionProgress"></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-            
-            <ng-template #defaultInstructions>
-              <div class="instruction-steps">
-                <div class="instruction-step" 
-                     *ngFor="let instruction of defaultInstructionsList; let i = index"
-                     [class.active]="currentInstructionStep === i"
-                     [class.completed]="i < currentInstructionStep"
-                     (click)="setCurrentInstructionStep(i)">
-                  <div class="step-indicator">
-                    <span *ngIf="i < currentInstructionStep" class="completed-icon"><app-icon name="check"></app-icon></span>
-                    <span *ngIf="i >= currentInstructionStep" class="step-number">{{ i + 1 }}</span>
-                  </div>
-                  <div class="step-content">
-                    <p class="step-text">{{ instruction }}</p>
-                  </div>
-                </div>
-              </div>
-            </ng-template>
+            <ol class="movement-steps">
+              <li *ngFor="let instruction of instructions; let i = index">
+                <button type="button" class="movement-step"
+                        [attr.aria-current]="currentInstructionStep === i ? 'step' : null"
+                        (click)="setCurrentInstructionStep(i)">
+                  <span class="movement-step-number" aria-hidden="true">{{ i + 1 }}</span>
+                  <span class="movement-step-text">{{ instruction }}</span>
+                  <span class="movement-progress" aria-hidden="true"
+                        *ngIf="currentInstructionStep === i && autoPlayInstructions">
+                    <span [style.width.%]="instructionProgress"></span>
+                  </span>
+                </button>
+              </li>
+            </ol>
 
             <div class="instruction-navigation" *ngIf="getTotalInstructions() > 1">
               <button class="nav-btn prev" 
@@ -255,7 +158,7 @@
                 <span>Précédent</span>
               </button>
               
-              <div class="step-counter">
+              <div class="step-counter" aria-live="polite">
                 <span>{{ currentInstructionStep + 1 }} sur {{ getTotalInstructions() }}</span>
               </div>
               
@@ -268,65 +171,19 @@
                 </svg>
               </button>
             </div>
+            <div class="movement-options" *ngIf="getTotalInstructions() > 1 || speechSynthesisSupported">
+              <button type="button" *ngIf="getTotalInstructions() > 1" (click)="toggleAutoPlay()"
+                      [attr.aria-pressed]="autoPlayInstructions">Défilement auto</button>
+              <button type="button" *ngIf="speechSynthesisSupported" (click)="toggleVoiceInstructions()"
+                      [attr.aria-pressed]="voiceInstructionsEnabled">Lecture vocale</button>
+            </div>
           </div>
         </div>
       </div>
 
       <!-- Secondary Content Area -->
-      <div class="secondary-content">
+      <div class="secondary-content" *ngIf="exercise.tips?.length || exercise.muscleGroups?.length">
         
-        <!-- Enhanced Exercise Info Card -->
-        <div class="info-card">
-          <div class="card-header">
-            <h3 class="section-title">
-              <span class="title-icon"><app-icon name="chart"></app-icon></span>
-              <span>Informations</span>
-            </h3>
-          </div>
-          
-          <div class="info-items">
-            <div class="info-item">
-              <div class="info-icon"><app-icon name="clock"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Durée</span>
-                <span class="info-value">{{ exercise.duration || 'Variable' }}{{ exercise.duration ? ' min' : '' }}</span>
-              </div>
-            </div>
-            
-            <div class="info-item">
-              <div class="info-icon"><app-icon name="target"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Zone ciblée</span>
-                <span class="info-value">{{ getBodyPartLabel(exercise.bodyPart) }}</span>
-              </div>
-            </div>
-            
-            <div class="info-item">
-              <div class="info-icon"><app-icon name="flame"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Niveau</span>
-                <span class="info-value">{{ getDifficultyLabel(exercise.difficulty) }}</span>
-              </div>
-            </div>
-            
-            <div class="info-item" *ngIf="exercise.equipmentNeeded && exercise.equipmentNeeded !== 'none'">
-              <div class="info-icon"><app-icon name="dumbbell"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Équipement</span>
-                <span class="info-value">{{ exercise.equipmentNeeded }}</span>
-              </div>
-            </div>
-
-            <div class="info-item" *ngIf="exercise.muscleGroups && exercise.muscleGroups.length">
-              <div class="info-icon"><app-icon name="dumbbell"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Muscles</span>
-                <span class="info-value">{{ exercise.muscleGroups.length }} groupe{{ exercise.muscleGroups.length > 1 ? 's' : '' }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- Enhanced Tips Card -->
         <div class="tips-card" *ngIf="exercise.tips && exercise.tips.length > 0">
           <div class="card-header">

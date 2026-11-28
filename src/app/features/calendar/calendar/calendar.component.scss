@@ -725,143 +725,6 @@ padding: 0.25rem;
       }
     }
 
-    &.week-view {
-      // Desktop/tablette : une colonne par jour, en-tete du jour au-dessus
-      // de sa liste d'evenements. Sur mobile (respond-below(sm) plus bas),
-      // ce meme balisage passe en lignes (jour a gauche, evenements a
-      // droite) via un simple changement de flex-direction.
-      .week-grid {
-        display: flex;
-        gap: $space-4;
-        padding: $space-6;
-        background: $surface-secondary;
-        min-height: 500px;
-
-        .week-day-block {
-          flex: 1 1 0;
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          gap: $space-3;
-        }
-
-        .week-day-info {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: $space-1;
-          text-align: center;
-          padding: $space-3;
-          background: $dark-gradient;
-          border-radius: $radius-md;
-          color: $on-primary;
-
-          .week-day-name {
-            color: white;
-            font-size: 0.875rem;
-            font-weight: 600;
-            opacity: 0.8;
-          }
-
-          .week-day-number {
-            font-size: 1.5rem;
-            font-weight: 700;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            color: white;
-
-            &:hover {
-              background: tint($surface-secondary, 0.1);
-            }
-
-            &.today {
-              background: $primary-dark;
-              color: $on-primary;
-              box-shadow: $shadow-md;
-            }
-
-            &.selected {
-              background: $accent-gradient;
-              color: $on-primary;
-              box-shadow: $shadow-md;
-              transform: scale(1.1);
-            }
-          }
-        }
-
-        .week-day-events {
-          background: $surface-tertiary;
-          border-radius: $radius-md;
-          padding: $space-3;
-          border: $border-width solid $border-color;
-          display: flex;
-          flex-direction: column;
-          gap: $space-2;
-          min-height: 400px; /* Minimum height for each day column */
-          overflow-y: auto; /* Enable scrolling for events */
-
-          .week-event {
-            @include glass-morphism(0.8);
-            border-left: 4px solid;
-            border-radius: $radius-lg;
-            padding: $space-3;
-            margin-bottom: $space-2; /* Spacing between events */
-            @include card-hover;
-            cursor: pointer;
-            transition: all 0.2s ease;
-
-            &.completed {
-              opacity: 0.7;
-              .event-title {
-                text-decoration: line-through;
-                color: $text-muted;
-              }
-            }
-
-            .event-content {
-              display: flex;
-              flex-direction: column;
-              gap: $space-1;
-
-              .event-time {
-                font-size: 0.75rem;
-                color: $text-primary;
-                font-weight: 500;
-              }
-
-              .event-title {
-                font-weight: 600;
-                color: $gray-800;
-                font-size: 0.9rem;
-              }
-
-              .event-type {
-                font-size: 0.8rem;
-                opacity: 0.8;
-              }
-            }
-          }
-
-          .empty-day-message {
-            text-align: center;
-            color: $text-muted;
-            font-size: 0.875rem;
-            padding: $space-4;
-            margin-top: $space-4;
-            border: $border-width solid $border-color;
-            border-radius: $radius-md;
-            background: $surface-secondary;
-          }
-        }
-      }
-    }
-
     &.day-view {
       .day-view-header {
         background: $dark-gradient;
@@ -1042,77 +905,6 @@ padding: 0.25rem;
   display: flex;
   flex-direction: column;
   gap: $space-6;
-
-  .stats-card {
-    @include glass-morphism(0.9);
-    border-radius: $radius-2xl;
-    padding: $space-8;
-    box-shadow: $shadow-xl;
-
-    .stats-header {
-      margin-bottom: $space-6;
-
-      h3 {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: $text-primary;
-        margin: 0;
-      }
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: $space-4;
-      justify-content: center;
-
-      .stat-item {
-        @include glass-morphism(0.6);
-        border-radius: $radius-xl;
-        padding: $space-5;
-        display: flex;
-        align-items: center;
-        gap: $space-3;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        border: $border-width solid $border-color;
-
-        &.workout {
-          border: $border-width solid $border-color;
-        }
-        &.time {
-          border: $border-width solid $border-color;
-        }
-        &.completion {
-          border: $border-width solid $border-color;
-        }
-        &.events {
-          border: $border-width solid $border-color;
-        }
-
-        .stat-icon {
-          font-size: 1.5rem;
-          filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
-        }
-
-        .stat-content {
-          .stat-number {
-            font-size: 1.25rem;
-            font-weight: 800;
-            @include text-gradient($primary-dark);
-            line-height: 1;
-            margin-bottom: $space-1;
-          }
-
-          .stat-label {
-            font-size: 0.75rem;
-            color: $text-primary;
-            font-weight: 600;
-            letter-spacing: 0.05em;
-          }
-        }
-      }
-    }
-  }
 
   .day-card {
     @include glass-morphism(0.9);
@@ -1443,27 +1235,6 @@ padding: 0.25rem;
   // }
 
   .sidebar {
-    .stats-card {
-      padding: $space-6;
-
-      .stats-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: $space-3;
-
-        .stat-item,
-        .stat-card {
-          padding: $space-3;
-          flex-direction: column;
-          text-align: center;
-
-          .stat-icon {
-            margin-bottom: $space-2;
-            font-size: 1.25rem;
-          }
-        }
-      }
-    }
-
     .day-card {
       .day-header {
         padding: $space-4;
@@ -1492,33 +1263,6 @@ padding: 0.25rem;
 
       .day-number {
         font-size: 0.875rem;
-      }
-    }
-  }
-
-  .calendar-section .calendar-view.week-view {
-    .week-grid {
-      padding: $space-4;
-      gap: $space-2;
-
-      .week-day-events {
-        padding: $space-2;
-        min-height: 300px;
-
-        .week-event {
-          padding: $space-2;
-          margin-bottom: $space-1;
-
-          .event-content {
-            .event-title {
-              font-size: 0.8rem;
-            }
-
-            .event-time {
-              font-size: 0.7rem;
-            }
-          }
-        }
       }
     }
   }
@@ -1700,109 +1444,6 @@ padding: 0.25rem;
       }
     }
 
-    // Mobile-optimized Week View
-    //
-    // 7 colonnes de 45px sur un ecran de telephone rendaient les
-    // evenements illisibles : le texte se repliait sur lui-meme jusqu'a
-    // disparaitre, ne laissant voir que la bordure de couleur. Passe en
-    // lignes : un jour par ligne, son libelle a gauche, ses evenements a
-    // droite sur la meme ligne — meme balisage que le bureau, juste
-    // reoriente.
-    &.week-view {
-      // `.calendar-section &` : la regle de bureau (.calendar-section
-      // .calendar-view.week-view .week-grid .week-day-block) a 5 classes de
-      // specificite. Sans ce prefixe, cette regle mobile (3 classes)
-      // perdait toujours face au bureau, meme dans la bonne media query —
-      // le flex-direction: row n'etait jamais applique.
-      .calendar-section & .week-grid {
-        flex-direction: column;
-        gap: $space-3;
-        padding: $space-3;
-
-        .week-day-block {
-          flex-direction: row;
-          align-items: stretch;
-          gap: $space-3;
-        }
-
-        .week-day-info {
-          flex: 0 0 56px;
-          width: 56px;
-          padding: $space-2 $space-1;
-          border-radius: $radius-md;
-          gap: 4px;
-
-          .week-day-name {
-            font-size: 0.7rem;
-            font-weight: 600;
-          }
-
-          .week-day-number {
-            font-size: 1.1rem;
-            font-weight: 800;
-            width: 32px;
-            height: 32px;
-          }
-        }
-
-        .week-day-events {
-          flex: 1 1 auto;
-          flex-direction: row;
-          flex-wrap: wrap;
-          align-items: stretch;
-          min-height: unset;
-          max-height: none;
-          overflow-y: visible;
-          padding: $space-2;
-          border-radius: $radius-md;
-
-          .week-event {
-            flex: 1 1 130px;
-            max-width: 100%;
-            margin-bottom: 0;
-            padding: $space-2;
-            border-radius: $radius-md;
-            background: $surface-tertiary;
-            cursor: pointer;
-            transition: all 0.2s ease;
-
-            &:active {
-              transform: scale(0.98);
-            }
-
-            .event-content {
-              gap: 4px;
-
-              .event-time {
-                font-size: 0.7rem;
-                font-weight: 600;
-              }
-
-              .event-title {
-                font-size: 0.8rem;
-                font-weight: 700;
-                line-height: 1.2;
-              }
-
-              .event-type {
-                font-size: 0.75rem;
-              }
-            }
-          }
-
-          .empty-day-message {
-            flex: 1 1 auto;
-            font-size: 0.75rem;
-            padding: $space-2 $space-3;
-            margin-top: 0;
-            text-align: left;
-            display: flex;
-            align-items: center;
-          }
-        }
-      }
-    }
-
     // Mobile-optimized Day View
     &.day-view {
       .day-view-header {
@@ -1928,14 +1569,11 @@ padding: 0.25rem;
 .calendar-container .hero-content,
 .calendar-container .calendar-grid,
 .calendar-container .calendar-grid .calendar-day,
-.calendar-container .week-day-events,
 .calendar-container .day-view-content,
 .calendar-container .time-slots,
 .calendar-container .time-slot,
-.calendar-container .week-event,
 .calendar-container .day-event,
 .calendar-container .summary-card,
-.calendar-container .stats-card,
 .calendar-container .timeline-card,
 .calendar-container .task-card {
   background: $surface-secondary;
@@ -2419,4 +2057,190 @@ padding: 0.25rem;
   .calendar-container .nav-card .view-toggle { display: flex; flex: 1 1 62%; }
   .calendar-container .nav-card .toggle-btn { flex: 1 1 0; padding-inline: 4px; min-height: 44px; }
   .calendar-container .nav-card .nav-actions > .btn { min-height: 44px; }
+}
+
+.calendar-container {
+  > .main-content { padding-inline: 0; }
+  .content-grid { gap: clamp(12px, 2vw, 24px); }
+  .content-grid.is-week {
+    grid-template-columns: minmax(0, 1fr);
+
+    > .sidebar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 32%);
+      align-items: start;
+      gap: clamp(12px, 2vw, 24px);
+
+      @media (max-width: 720px) { grid-template-columns: minmax(0, 1fr); }
+    }
+  }
+
+  .nav-card .nav-controls { grid-template-columns: 44px minmax(76px, auto) 44px; }
+  .nav-card .period-title {
+    text-wrap: balance;
+    &::first-letter { text-transform: uppercase; }
+  }
+  .nav-card .nav-actions .btn-outline {
+    padding-inline: 12px;
+    color: $text-secondary;
+    border-color: $border-color;
+  }
+
+  .sidebar {
+    gap: 14px;
+
+    .day-card {
+      border: 1px solid $border-color;
+      border-radius: 10px;
+      background: $surface-primary;
+
+      > .day-header {
+        flex-direction: row;
+        padding: 8px 16px;
+        gap: 8px;
+        background: transparent;
+        border-bottom: 1px solid $border-color;
+        text-align: start;
+        .day-title::first-letter { text-transform: uppercase; }
+
+        .btn-primary {
+          min-height: 44px;
+          padding-inline: 10px;
+          background: transparent;
+          color: $green-ink;
+          border: 1px solid $border-color;
+        }
+      }
+
+      > .day-content { padding: 0 14px; }
+      .event-item {
+        margin: 0;
+        padding: 12px 0;
+        border: 0;
+        border-radius: 0;
+        background: none;
+        &:not(:last-child) { border-bottom: 1px solid $border-color; }
+      }
+      .event-indicator { width: 3px; min-height: 0; flex: 0 0 3px; }
+      .event-info { min-width: 0; }
+      .event-header { gap: 6px; }
+      .event-title { overflow-wrap: anywhere; margin-right: auto; }
+      .event-actions { flex: none; opacity: 1; }
+      .action-btn { flex: none; }
+      .empty-state {
+        padding: 16px 0;
+        text-align: start;
+        h4 { margin: 0; font: 500 .875rem $font-family-base; color: $text-muted; }
+        .empty-icon { display: none; }
+      }
+    }
+  }
+}
+
+.week-planner {
+  container-type: inline-size;
+  border: 1px solid $border-color;
+  border-radius: 10px;
+  background: $surface-primary;
+}
+
+.week-layout {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  overflow: clip;
+  border-radius: inherit;
+}
+
+.week-column {
+  min-width: 0;
+  min-height: 200px;
+
+  & + & { border-inline-start: 1px solid $border-color; }
+  &.is-selected { background: tint($green-ink, .045); }
+}
+
+.week-date {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px clamp(7px, 1vw, 12px);
+  border: 0;
+  border-block-end: 1px solid $border-color;
+  background: transparent;
+  color: $text-secondary;
+  text-align: start;
+  cursor: pointer;
+
+  &:hover { background: $surface-tertiary; }
+  &[aria-pressed='true'] {
+    background: $selected;
+    border-block-end-color: $green-ink;
+    color: $green-ink;
+  }
+  &[aria-current='date'] .week-number { color: $green-ink; }
+}
+
+.week-name { font: 650 .81rem $font-family-base; }
+.week-number { font: 700 1.65rem/1 $font-family-display; color: $text-primary; }
+.week-entries { display: grid; gap: 4px; padding: 6px; }
+.week-empty { color: $text-muted; font-size: .875rem; padding: 8px; }
+
+.week-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid $border-color;
+  border-radius: 6px;
+  background: $bg-primary;
+  color: $text-primary;
+  text-align: start;
+  cursor: pointer;
+
+  > app-icon { flex: none; margin-top: 1px; }
+  &:hover { background: $surface-tertiary; }
+  &.is-completed .week-entry-title { text-decoration: line-through; color: $text-secondary; }
+}
+
+.week-entry-copy { display: grid; gap: 4px; min-width: 0; }
+.week-entry-time { color: $text-muted; font: 650 .7rem/1.25 $font-family-base; font-variant-numeric: tabular-nums; }
+.week-entry-title { font: 650 .825rem/1.35 $font-family-base; overflow-wrap: anywhere; }
+.week-date:focus-visible, .week-entry:focus-visible { outline: 2px solid $green-ink; outline-offset: -2px; }
+
+@container (max-width: 839px) {
+  .week-layout { grid-template-columns: minmax(0, 1fr); }
+  .week-column {
+    display: grid;
+    grid-template-columns: 68px minmax(0, 1fr);
+    min-height: 52px;
+    & + & { border-inline-start: 0; border-block-start: 1px solid $border-color; }
+  }
+  .week-date {
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px;
+    gap: 1px;
+    border-block-end: 0;
+    border-inline-end: 1px solid $border-color;
+  }
+  .week-entries { align-content: center; }
+  .week-entry { padding: 6px 8px; }
+}
+
+.month-summary {
+  padding: 16px;
+  border: 1px solid $border-color;
+  border-radius: 10px;
+  background: $surface-primary;
+
+  h3 { color: $text-primary; font: 700 1.3rem/1.1 $font-family-display; }
+  dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin: 12px 0 0; }
+  dl > div { border-top: 1px solid $border-color; padding-top: 6px; }
+  dt { color: $text-secondary; font-size: .75rem; }
+  dd { color: $text-primary; font-weight: 700; font-variant-numeric: tabular-nums; }
 }

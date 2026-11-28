@@ -719,11 +719,12 @@ export class ExercisesDetailComponent implements OnInit, OnDestroy {
 
   // ===== INSTRUCTIONS =====
 
+  get instructions(): string[] {
+    return this.exercise?.instructions?.length ? this.exercise.instructions : this.defaultInstructionsList;
+  }
+
   getTotalInstructions(): number {
-    if (this.exercise?.instructions && this.exercise.instructions.length > 0) {
-      return this.exercise.instructions.length;
-    }
-    return this.defaultInstructionsList.length;
+    return this.instructions.length;
   }
 
   setCurrentInstructionStep(step: number): void {
@@ -824,8 +825,7 @@ export class ExercisesDetailComponent implements OnInit, OnDestroy {
     
     speechSynthesis.cancel();
     
-    const instructions = this.exercise?.instructions || this.defaultInstructionsList;
-    const instruction = instructions[this.currentInstructionStep];
+    const instruction = this.instructions[this.currentInstructionStep];
     
     if (instruction) {
       const utterance = new SpeechSynthesisUtterance(instruction);

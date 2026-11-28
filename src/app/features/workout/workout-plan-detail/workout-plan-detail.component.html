@@ -25,25 +25,24 @@
 
         <!-- Navigation Header -->
         <div class="navigation-header">
-          <button class="back-button" (click)="goBack()" [attr.aria-label]="'Retour aux programmes'">
+          <button type="button" class="back-button" (click)="goBack()" aria-label="Retour aux programmes">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M19 12H5M12 19l-7-7 7-7"/>
             </svg>
-            <span>Retour</span>
+            <span>Programmes</span>
           </button>
           
           <div class="header-actions">
-            <button class="action-btn" (click)="shareWorkoutPlan()" title="Partager ce programme">
+            <button type="button" class="action-btn" (click)="shareWorkoutPlan()" aria-label="Partager ce programme" title="Partager ce programme">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
                 <polyline points="16,6 12,2 8,6"/>
                 <line x1="12" y1="2" x2="12" y2="15"/>
               </svg>
             </button>
-            <button class="action-btn favorite-btn" 
-                    [class.active]="isFavorite" 
-                    (click)="toggleFavorite()"
-                    title="{{ isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
+            <button type="button" class="action-btn favorite-btn" [class.active]="isFavorite"
+                    (click)="toggleFavorite()" aria-label="Favori" [attr.aria-pressed]="isFavorite"
+                    [title]="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'">
               <svg width="20" height="20" viewBox="0 0 24 24" 
                    [attr.fill]="isFavorite ? 'currentColor' : 'none'" 
                    stroke="currentColor" stroke-width="2">
@@ -53,88 +52,36 @@
           </div>
         </div>
 
-        <!-- Enhanced Plan Meta -->
-        <div class="plan-meta-section">
-          <div class="meta-badges">
-            <div class="difficulty-badge" [attr.data-level]="workoutPlan.difficultyLevel">
-                            <span class="badge-text">{{ getDifficultyLabel(workoutPlan.difficultyLevel) }}</span>
-            </div>
-            <div class="category-badge" [attr.data-category]="workoutPlan.category">
-              <app-icon class="badge-icon" [name]="getCategoryIcon(workoutPlan.category)" [size]="13"></app-icon>
-              <span class="badge-text">{{ getCategoryLabel(workoutPlan.category) }}</span>
-            </div>
-            <div class="status-badge" *ngIf="workoutPlan.isCustom">
-              <div class="badge-icon"><app-icon name="edit"></app-icon></div>
-              <span class="badge-text">Personnalisé</span>
-            </div>
-            <div class="status-badge" *ngIf="workoutPlan.isPublic">
-              <div class="badge-icon"><app-icon name="globe"></app-icon></div>
-              <span class="badge-text">Public</span>
-            </div>
-            <div class="status-badge session-active" *ngIf="workoutSessionStarted">
-              <div class="badge-icon"><app-icon name="bolt"></app-icon></div>
-              <span class="badge-text">En cours</span>
-            </div>
-          </div>
-        </div>
-        
-        <!-- Enhanced Title Section -->
-        <div class="title-section">
-          <h1 class="plan-title">{{ workoutPlan.name }}</h1>
-          <p class="plan-description" *ngIf="workoutPlan.description">
-            {{ workoutPlan.description }}
-          </p>
-        </div>
-
-        <!-- Enhanced Quick Stats -->
-        <div class="quick-stats-grid">
-          <div class="stat-card" *ngIf="workoutPlan.estimatedDuration">
-            <div class="stat-icon"><app-icon name="clock"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ formatDuration(workoutPlan.estimatedDuration) }}</span>
-              <span class="stat-label">durée</span>
+        <div class="plan-overview">
+          <div class="plan-identity">
+            <p class="plan-context">
+              <span>{{ getCategoryLabel(workoutPlan.category) }}</span>
+              <span>{{ getDifficultyLabel(workoutPlan.difficultyLevel) }}</span>
+              <span *ngIf="workoutPlan.isCustom">Personnalisé</span>
+              <span *ngIf="workoutPlan.isPublic">Public</span>
+            </p>
+            <div class="title-section">
+              <h1 class="plan-title">{{ workoutPlan.name }}</h1>
+              <p class="plan-description" *ngIf="workoutPlan.description">{{ workoutPlan.description }}</p>
             </div>
           </div>
 
-          <div class="stat-card" *ngIf="workoutPlan.estimatedCalories">
-            <div class="stat-icon"><app-icon name="flame"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ formatCalories(workoutPlan.estimatedCalories) }}</span>
-              <span class="stat-label">calories</span>
-            </div>
+          <div class="plan-actions">
+            <button type="button" class="plan-start" (click)="startSession(workoutPlan)"
+                    [disabled]="isStartingWorkout || !workoutPlan.exercises?.length">
+              {{ getWorkoutSessionStatusText() }}
+            </button>
+            <button type="button" (click)="addToCalendar(workoutPlan)">Planifier</button>
+            <button type="button" *ngIf="workoutSessionStarted" (click)="completeWorkoutSession()">Terminer</button>
           </div>
 
-          <div class="stat-card" *ngIf="workoutPlan.exercises?.length">
-            <div class="stat-icon"><app-icon name="dumbbell"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ workoutPlan.exercises?.length }}</span>
-              <span class="stat-label">exercices</span>
-            </div>
-          </div>
-
-          <div class="stat-card" *ngIf="getTotalSets() > 0">
-            <div class="stat-icon"><app-icon name="trending"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ getTotalSets() }}</span>
-              <span class="stat-label">séries</span>
-            </div>
-          </div>
-
-          <div class="stat-card" *ngIf="getTargetMuscles().length">
-            <div class="stat-icon"><app-icon name="target"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ getTargetMuscles().length }}</span>
-              <span class="stat-label">zones</span>
-            </div>
-          </div>
-
-          <div class="stat-card session-progress" *ngIf="workoutSessionStarted">
-            <div class="stat-icon"><app-icon name="bolt"></app-icon></div>
-            <div class="stat-content">
-              <span class="stat-value">{{ getProgressPercentage() }}%</span>
-              <span class="stat-label">progression</span>
-            </div>
-          </div>
+          <dl class="plan-totals" *ngIf="workoutPlan.exercises?.length || workoutPlan.estimatedDuration || workoutPlan.estimatedCalories">
+            <div *ngIf="workoutPlan.estimatedDuration"><dt>Durée estimée</dt><dd>{{ formatDuration(workoutPlan.estimatedDuration) }}</dd></div>
+            <div><dt>Exercices</dt><dd>{{ workoutPlan.exercises?.length || 0 }}</dd></div>
+            <div *ngIf="getTotalSets()"><dt>Séries</dt><dd>{{ getTotalSets() }}</dd></div>
+            <div *ngIf="workoutPlan.estimatedCalories"><dt>Calories estimées</dt><dd>{{ formatCalories(workoutPlan.estimatedCalories) }}</dd></div>
+            <div *ngIf="getTargetMuscles().length"><dt>Zones ciblées</dt><dd>{{ getTargetMuscles().length }}</dd></div>
+          </dl>
         </div>
       </div>
     </div>
@@ -154,8 +101,8 @@
             <div class="section-controls">
               <button class="control-btn" 
                       (click)="toggleExpandAll()"
-                      [class.active]="allExpanded"
-                      title="Tout développer/réduire">
+                      [class.active]="allExpanded" [attr.aria-pressed]="allExpanded"
+                      title="Tous les exercices">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <polyline points="6 9 12 15 18 9"/>
                 </svg>
@@ -163,7 +110,7 @@
               </button>
               <button class="control-btn" 
                       (click)="toggleCompactView()"
-                      [class.active]="compactView"
+                      [class.active]="compactView" [attr.aria-pressed]="compactView"
                       title="Vue compacte">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -184,60 +131,26 @@
                    [class]="getExerciseStatusClass(i)"
                    [attr.data-exercise-index]="i">
                 
-                <!-- Enhanced Exercise Header -->
-                <div class="exercise-header" role="button" tabindex="0"
-                     [attr.aria-expanded]="expandedExercises.has(i)"
-                     (click)="toggleExerciseExpansion(i)"
-                     (keydown.enter)="toggleExerciseExpansion(i)"
-                     (keydown.space)="$event.preventDefault(); toggleExerciseExpansion(i)">
-                  <div class="exercise-number-indicator">
-                    <span class="exercise-number">{{ i + 1 }}</span>
-                    <div class="status-ring" [class]="'status-' + getExerciseStatus(i)"></div>
-                  </div>
-                  
-                  <div class="exercise-main-info">
-                    <div class="exercise-title-row">
-                      <h4 class="exercise-name">{{ exercise.name }}</h4>
-                      <div class="exercise-status-badge" [class]="'status-' + getExerciseStatus(i)">
-                        <span *ngIf="getExerciseStatus(i) === 'completed'">Terminé</span>
-                        <span *ngIf="getExerciseStatus(i) === 'in_progress'">En cours</span>
-                        <span *ngIf="getExerciseStatus(i) === 'not_started'">À faire</span>
-                      </div>
-                    </div>
-                    
-                    <div class="exercise-quick-stats">
-                      <div class="quick-stat" *ngIf="exercise.sets">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <circle cx="12" cy="12" r="3"/>
-                          <path d="m12 1 0 6m0 6 0 6"/>
-                        </svg>
-                        <span>{{ exercise.sets }} séries</span>
-                      </div>
-                      <div class="quick-stat" *ngIf="exercise.reps">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <path d="m6 9 6 6 6-6"/>
-                        </svg>
-                        <span>{{ exercise.reps }} reps</span>
-                      </div>
-                      <div class="quick-stat" *ngIf="exercise.durationSeconds">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                          <circle cx="12" cy="12" r="10"/>
-                          <polyline points="12,6 12,12 16,14"/>
-                        </svg>
-                        <span>{{ formatSeconds(exercise.durationSeconds) }}</span>
-                      </div>
-                      <div class="difficulty-indicator" [attr.data-level]="exercise.difficulty">
-                        <span>{{ getDifficultyLabel(exercise.difficulty) }}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="expand-toggle">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <polyline points="6 9 12 15 18 9"/>
-                    </svg>
-                  </div>
-                </div>
+                <button type="button" class="workout-exercise-row"
+                        [attr.aria-expanded]="expandedExercises.has(i)"
+                        (click)="toggleExerciseExpansion(i)">
+                  <span class="workout-exercise-number">{{ i + 1 }}</span>
+                  <span class="workout-exercise-name">{{ exercise.name }}
+                    <span *ngIf="workoutSessionStarted" class="workout-exercise-status">
+                      {{ getExerciseStatus(i) === 'completed' ? 'Terminé' : getExerciseStatus(i) === 'in_progress' ? 'En cours' : 'À faire' }}
+                    </span>
+                  </span>
+                  <span class="exercise-prescription">
+                    <span *ngIf="exercise.sets">{{ exercise.sets }} {{ exercise.sets === 1 ? 'série' : 'séries' }}</span>
+                    <span *ngIf="exercise.reps">{{ exercise.reps }} reps</span>
+                    <span *ngIf="exercise.durationSeconds">{{ formatSeconds(exercise.durationSeconds) }}</span>
+                    <span *ngIf="exercise.restTimeSeconds">{{ formatSeconds(exercise.restTimeSeconds) }} repos</span>
+                  </span>
+                  <svg class="workout-exercise-chevron" width="16" height="16" viewBox="0 0 24 24"
+                       fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"/>
+                  </svg>
+                </button>
 
                 <!-- Enhanced Exercise Details -->
                 <div class="exercise-details" *ngIf="expandedExercises.has(i)">
@@ -431,199 +344,26 @@
       <!-- Enhanced Secondary Content -->
       <div class="secondary-content">
         
-        <!-- Enhanced Plan Information -->
-        <div class="info-card">
-          <div class="card-header">
-            <h3 class="section-title">
-              <span class="title-icon"><app-icon name="chart"></app-icon></span>
-              <span>Informations</span>
-            </h3>
-          </div>
-          
-          <div class="info-items">
-            <div class="info-item">
-              <div class="info-icon"><app-icon name="clock"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Durée estimée</span>
-                <span class="info-value">{{ formatDuration(workoutPlan.estimatedDuration) || "Non spécifiée" }}</span>
-              </div>
-            </div>
-            
-            <div class="info-item">
-              <div class="info-icon"><app-icon name="flame"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Calories estimées</span>
-                <span class="info-value">{{ formatCalories(workoutPlan.estimatedCalories) }}</span>
-              </div>
-            </div>
-            
-            <div class="info-item">
-              <div class="info-icon"><app-icon name="target"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Catégorie</span>
-                <span class="info-value">{{ getCategoryLabel(workoutPlan.category) }}</span>
-              </div>
-            </div>
-            
-            <div class="info-item">
-              <div class="info-icon"><app-icon name="trending"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Niveau</span>
-                <span class="info-value">{{ getDifficultyLabel(workoutPlan.difficultyLevel) }}</span>
-              </div>
-            </div>
-
-            <div class="info-item" *ngIf="workoutPlan.creatorName">
-              <div class="info-icon"><app-icon name="user"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Créateur</span>
-                <span class="info-value">{{ workoutPlan.creatorName }}</span>
-              </div>
-            </div>
-
-            <div class="info-item" *ngIf="workoutPlan.usageCount">
-              <div class="info-icon"><app-icon name="chart"></app-icon></div>
-              <div class="info-text">
-                <span class="info-label">Utilisations</span>
-                <span class="info-value">{{ workoutPlan.usageCount }} fois</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Enhanced Workout Overview -->
-        <div class="workout-overview-card">
-          <div class="card-header">
-            <h3 class="section-title">
-              <span class="title-icon"><app-icon name="dumbbell"></app-icon></span>
-              <span>Vue d'ensemble</span>
-            </h3>
-          </div>
-          
-          <div class="overview-items">
-            <div class="overview-item">
-              <div class="overview-icon"><app-icon name="users"></app-icon></div>
-              <div class="overview-content">
-                <span class="overview-label">Partie du corps</span>
-                <span class="overview-value">{{ getWorkoutBodyFocus() }}</span>
-              </div>
-            </div>
-            
-            <div class="overview-item">
-              <div class="overview-icon"><app-icon name="bolt"></app-icon></div>
-              <div class="overview-content">
-                <span class="overview-label">Type d'entraînement</span>
-                <span class="overview-value">{{ getWorkoutTypeLabel() }}</span>
-              </div>
-            </div>
-            
-            <div class="overview-item">
-              <div class="overview-icon"><app-icon name="chart"></app-icon></div>
-              <div class="overview-content">
-                <span class="overview-label">Intensité</span>
-                <span class="overview-value">{{ getWorkoutIntensity() }}</span>
-              </div>
-            </div>
-            
-            <div class="overview-item" *ngIf="getRequiredEquipment() !== 'Aucun'">
-              <div class="overview-icon"><app-icon name="dumbbell"></app-icon></div>
-              <div class="overview-content">
-                <span class="overview-label">Équipement</span>
-                <span class="overview-value">{{ getRequiredEquipment() }}</span>
-              </div>
-            </div>
-            
-            <div class="overview-item">
-              <div class="overview-icon"><app-icon name="target"></app-icon></div>
-              <div class="overview-content">
-                <span class="overview-label">Objectif principal</span>
-                <span class="overview-value">{{ getWorkoutGoal() }}</span>
-              </div>
-            </div>
-            
-            <div class="overview-item" *ngIf="getWorkoutFrequency()">
-              <div class="overview-icon"><app-icon name="calendar"></app-icon></div>
-              <div class="overview-content">
-                <span class="overview-label">Fréquence recommandée</span>
-                <span class="overview-value">{{ getWorkoutFrequency() }}</span>
-              </div>
-            </div>
-          </div>
+        <section class="plan-facts" aria-labelledby="plan-facts-heading">
+          <h2 id="plan-facts-heading">Repères</h2>
+          <dl>
+            <div><dt>Zone principale</dt><dd>{{ getWorkoutBodyFocus() }}</dd></div>
+            <div><dt>Équipement</dt><dd>{{ getRequiredEquipment() }}</dd></div>
+            <div><dt>Intensité</dt><dd>{{ getWorkoutIntensity() }}</dd></div>
+            <div><dt>Objectif</dt><dd>{{ getWorkoutGoal() }}</dd></div>
+            <div *ngIf="getWorkoutFrequency()"><dt>Fréquence recommandée</dt><dd>{{ getWorkoutFrequency() }}</dd></div>
+          </dl>
+        </section>
+        <div class="plan-management">
+          <p *ngIf="workoutPlan.creatorName">Par {{ workoutPlan.creatorName }}</p>
+          <p *ngIf="workoutPlan.usageCount">{{ workoutPlan.usageCount }} utilisations</p>
+          <button type="button" *ngIf="workoutPlan.isCustom" (click)="editPlan(workoutPlan)">Modifier</button>
+          <button type="button" (click)="duplicatePlan(workoutPlan)">Dupliquer</button>
         </div>
       </div>
     </div>
 
-    <!-- Enhanced Floating Action Bar -->
-    <div class="floating-action-bar">
-      <div class="action-buttons">
-        <button [class]="getWorkoutSessionButtonClass()"
-                (click)="startSession(workoutPlan!)"
-                [disabled]="isStartingWorkout">
-          <div class="btn-icon">
-            <svg *ngIf="!isStartingWorkout && !workoutSessionStarted"
-                 width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <polygon points="5 3 19 12 5 21 5 3"/>
-            </svg>
-            <svg *ngIf="isStartingWorkout"
-                 width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spinning">
-              <circle cx="12" cy="12" r="10"/>
-              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-            </svg>
-            <svg *ngIf="workoutSessionStarted"
-                 width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22,4 12,14.01 9,11.01"/>
-            </svg>
-          </div>
-          <span class="btn-text">{{ getWorkoutSessionStatusText() }}</span>
-        </button>
 
-        <button class="secondary-action-btn" (click)="addToCalendar(workoutPlan!)">
-          <div class="btn-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-              <line x1="16" y1="2" x2="16" y2="6"/>
-              <line x1="8" y1="2" x2="8" y2="6"/>
-              <line x1="3" y1="10" x2="21" y2="10"/>
-            </svg>
-          </div>
-          <span class="btn-text">Calendrier</span>
-        </button>
-
-        <button *ngIf="workoutSessionStarted" 
-                class="completion-action-btn" 
-                (click)="completeWorkoutSession()">
-          <div class="btn-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-              <polyline points="22,4 12,14.01 9,11.01"/>
-            </svg>
-          </div>
-          <span class="btn-text">Terminer</span>
-        </button>
-
-        <button class="tertiary-action-btn" (click)="duplicatePlan(workoutPlan!)">
-          <div class="btn-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2 2v1"/>
-            </svg>
-          </div>
-          <span class="btn-text">Dupliquer</span>
-        </button>
-
-        <button *ngIf="workoutPlan.isCustom" 
-                class="edit-action-btn" 
-                (click)="editPlan(workoutPlan!)">
-          <div class="btn-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
-            </svg>
-          </div>
-          <span class="btn-text">Modifier</span>
-        </button>
-      </div>
-    </div>
   </div>
 </div>
 

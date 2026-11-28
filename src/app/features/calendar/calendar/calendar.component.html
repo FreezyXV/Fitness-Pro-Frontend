@@ -3,7 +3,7 @@
   <header class="workspace-page-head">
     <div>
       <h1>Calendrier</h1>
-      <p>Les événements sont des exemples. Les modifications sont conservées pendant la session.</p>
+      <p>Calendrier de démonstration. Les modifications restent dans cette session.</p>
     </div>
     <div class="workspace-actions">
       <button type="button" class="workspace-button is-primary" (click)="addNewEvent()">
@@ -17,17 +17,17 @@
     <!-- Calendar Navigation Card -->
     <div class="nav-card">
       <div class="nav-controls">
-        <button class="nav-btn" (click)="previousMonth()" aria-label="Mois précédent">
+        <button type="button" class="nav-btn" (click)="movePeriod(-1)" [attr.aria-label]="periodLabel + ' : précédent'">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </button>
         
         <div class="current-period">
-          <h2 class="period-title">{{monthNames[currentDate.getMonth()]}} {{currentDate.getFullYear()}}</h2>
+          <h2 class="period-title" aria-live="polite">{{ periodTitle }}</h2>
         </div>
         
-        <button class="nav-btn" (click)="nextMonth()" aria-label="Mois suivant">
+        <button type="button" class="nav-btn" (click)="movePeriod(1)" [attr.aria-label]="periodLabel + ' : suivant'">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polyline points="9 18 15 12 9 6"/>
           </svg>
@@ -64,7 +64,7 @@
     </div>
 
     <!-- Content Grid -->
-    <div class="content-grid">
+    <div class="content-grid" [class.is-week]="currentView === 'week'">
       <!-- Calendar Section -->
       <div class="calendar-section">
         <!-- Loading State -->
@@ -127,42 +127,32 @@
           </div>
         </div>
 
-        <!-- Week View -->
-        <div class="calendar-view week-view" *ngIf="currentView === 'week' && !isLoading">
-          <div class="week-grid">
-            <div class="week-day-block" *ngFor="let day of getWeekDays(); trackBy: trackByDate">
-              <div class="week-day-info">
-                <div class="week-day-name">{{dayNames[day.date.getDay() === 0 ? 6 : day.date.getDay() - 1]}}</div>
-                <div class="week-day-number"
-                     [class.today]="day.isToday"
-                     [class.selected]="day.isSelected"
-                     (click)="selectDate(day)">
-                  {{day.date.getDate()}}
-                </div>
-              </div>
-
-              <div class="week-day-events">
-                <div class="week-event"
-                     *ngFor="let event of day.events; trackBy: trackByEvent"
-                     [style.border-left-color]="getEventTypeColor(event.task_type)"
-                     [class.completed]="event.is_completed"
-                     (click)="editEvent(event)">
-
-                  <div class="event-content">
-                    <div class="event-time" *ngIf="event.reminder_time">
-                      {{formatTime(event.reminder_time)}}
-                    </div>
-                    <div class="event-title">{{event.title}}</div>
-                    <app-icon class="event-type" [name]="getEventIcon(event.task_type)" [size]="14" />
-                  </div>
-                </div>
-                <div class="empty-day-message" *ngIf="day.events.length === 0">
-                  Aucun événement
-                </div>
+        <section class="week-planner" *ngIf="currentView === 'week' && !isLoading" aria-label="Agenda de la semaine">
+          <div class="week-layout">
+            <div class="week-column" *ngFor="let day of getWeekDays(); let i = index; trackBy: trackByDate"
+                 [class.is-selected]="day.isSelected">
+              <button type="button" class="week-date" (click)="selectDate(day)"
+                      [attr.aria-label]="formatDate(day.date)"
+                      [attr.aria-pressed]="day.isSelected" [attr.aria-current]="day.isToday ? 'date' : null">
+                <span class="week-name">{{ dayNames[i] }}</span>
+                <span class="week-number">{{ day.date.getDate() }}</span>
+              </button>
+              <div class="week-entries">
+                <button type="button" class="week-entry" *ngFor="let event of day.events; trackBy: trackByEvent"
+                        [class.is-completed]="event.is_completed" (click)="editEvent(event)"
+                        [attr.aria-label]="'Modifier ' + event.title">
+                  <app-icon [name]="getEventIcon(event.task_type)" [size]="15"
+                            [style.color]="getEventTypeColor(event.task_type)" />
+                  <span class="week-entry-copy">
+                    <span class="week-entry-time">{{ event.reminder_time ? formatTime(event.reminder_time) : 'Sans horaire' }}</span>
+                    <span class="week-entry-title">{{ event.title }}</span>
+                  </span>
+                </button>
+                <span class="week-empty" *ngIf="day.events.length === 0" aria-label="Aucun événement">—</span>
               </div>
             </div>
           </div>
-        </div>
+        </section>
 
         <!-- Day View -->
         <div class="calendar-view day-view" *ngIf="currentView === 'day' && !isLoading">
@@ -220,43 +210,6 @@
 
       <!-- Enhanced Sidebar -->
       <div class="sidebar">
-        <!-- Quick Stats Card -->
-        <div class="stats-card">
-          <div class="stats-header">
-            <h3>Statistiques du mois</h3>
-          </div>
-          <div class="stats-grid">
-            <div class="stat-item workout">
-              <div class="stat-icon"><app-icon name="dumbbell"></app-icon></div>
-              <div class="stat-content">
-                <div class="stat-number">{{monthStats.totalWorkouts}}</div>
-                <div class="stat-label">Entraînements</div>
-              </div>
-            </div>
-            <div class="stat-item time">
-              <div class="stat-icon"><app-icon name="clock"></app-icon></div>
-              <div class="stat-content">
-                <div class="stat-number">{{monthStats.totalHours}}h</div>
-                <div class="stat-label">Heures</div>
-              </div>
-            </div>
-            <div class="stat-item completion">
-              <div class="stat-icon"><app-icon name="check-circle"></app-icon></div>
-              <div class="stat-content">
-                <div class="stat-number">{{monthStats.completionRate}}%</div>
-                <div class="stat-label">Complétés</div>
-              </div>
-            </div>
-            <div class="stat-item events">
-              <div class="stat-icon"><app-icon name="calendar"></app-icon></div>
-              <div class="stat-content">
-                <div class="stat-number">{{monthStats.totalEvents}}</div>
-                <div class="stat-label">Événements</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <!-- Selected Day Events -->
         <div class="day-card">
           <div class="day-header">
@@ -326,17 +279,18 @@
             <div class="empty-state" *ngIf="getSelectedDateEvents().length === 0">
               <div class="empty-icon"><app-icon name="calendar"></app-icon></div>
               <h4>Aucun événement</h4>
-              <p>Aucun événement planifié pour cette date</p>
-              <button class="btn btn-primary" (click)="addNewEvent()">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <line x1="12" y1="5" x2="12" y2="19"/>
-                  <line x1="5" y1="12" x2="19" y2="12"/>
-                </svg>
-                Ajouter un événement
-              </button>
             </div>
           </div>
         </div>
+        <section class="month-summary" aria-labelledby="month-summary-title">
+          <h3 id="month-summary-title">Bilan · {{ monthNames[currentDate.getMonth()] | lowercase }}</h3>
+          <dl>
+            <div><dt>Entraînements</dt><dd>{{ monthStats.totalWorkouts }}</dd></div>
+            <div><dt>Heures</dt><dd>{{ monthStats.totalHours }} h</dd></div>
+            <div><dt>Événements</dt><dd>{{ monthStats.totalEvents }}</dd></div>
+            <div><dt>Terminés</dt><dd>{{ monthStats.completionRate }} %</dd></div>
+          </dl>
+        </section>
       </div>
     </div>
   </div>

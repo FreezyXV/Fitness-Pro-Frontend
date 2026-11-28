@@ -1,11 +1,10 @@
 // profile.component.ts - Clean and Updated Profile Component
-import { Component, OnInit, OnDestroy, HostListener, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, Injector, afterNextRender, inject } from '@angular/core';
 import { ConfirmationService } from '@app/shared/components/confirmation/confirmation.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { Subject, takeUntil, of, catchError } from 'rxjs';
 import { Router } from '@angular/router';
-import { trigger, state, style, transition, animate } from '@angular/animations';
 import { UserService } from '@app/services/user.service';
 import { User, PasswordChangeRequest } from '@shared';
 
@@ -85,29 +84,13 @@ import { ReminderService, ReminderSettings } from '@core/services/reminder.servi
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.scss'],
-  animations: [
-    trigger('slideUp', [
-      transition(':enter', [
-        style({ opacity: 0, transform: 'translateY(60px) scale(0.92)' }),
-        animate('600ms cubic-bezier(0.16, 1, 0.3, 1)',
-          style({ opacity: 1, transform: 'translateY(0) scale(1)' })
-        )
-      ])
-    ]),
-    trigger('fadeIn', [
-      transition(':enter', [
-        style({ opacity: 0, transform: 'scale(0.95)' }),
-        animate('500ms cubic-bezier(0.4, 0, 0.2, 1)',
-          style({ opacity: 1, transform: 'scale(1)' })
-        )
-      ])
-    ])
-  ]
+  styleUrls: ['./profile.component.scss']
 })
 export class ProfileComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private readonly confirmation = inject(ConfirmationService);
+  private readonly injector = inject(Injector);
+  private readonly document = inject(DOCUMENT);
   readonly appearance = inject(AppearanceService);
   readonly appearanceOptions: { value: Appearance; label: string }[] = [
     { value: 'system', label: 'Automatique' },
@@ -130,6 +113,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   isLoading = false;
   showSuccessMessage = false;
   successMessage = '';
+  errorMessage = '';
 
   // Forms
   personalForm!: FormGroup;
@@ -302,17 +286,21 @@ export class ProfileComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Failed to load profile:', error);
           this.isLoading = false;
-          // Keep user as null to show empty form
+          this.showError('Le profil n’a pas pu être chargé.');
         }
       });
   }
 
   private populateForms(): void {
-    if (!this.user) return;
+    if (!this.user) {
+      this.personalForm.reset();
+      this.healthForm.reset();
+      return;
+    }
 
     const { firstName, lastName } = FormUtils.parseUserName(this.user.name || '');
 
-    this.personalForm.patchValue({
+    this.personalForm.reset({
       firstName: firstName || '',
       lastName: lastName || '',
       email: this.user.email || '',
@@ -325,7 +313,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
       activityLevel: this.user.activityLevel || ''
     });
 
-    this.healthForm.patchValue({
+    this.healthForm.reset({
       height: this.user.height || '',
       weight: this.user.weight || ''
     });
@@ -347,11 +335,30 @@ export class ProfileComponent implements OnInit, OnDestroy {
   // NAVIGATION
   // =============================================
 
+  get genderLabel(): string {
+    return this.genderOptions.find(option => option.value === this.personalForm.value.gender)?.label || '—';
+  }
+
   switchToTab(tab: 'personal' | 'health' | 'security' | 'preferences'): void {
-    if (this.editMode) {
-      this.editMode = false;
-      this.populateForms(); // to reset any changes
+    if (tab === this.activeTab || this.isLoading) return;
+
+    if (this.hasUnsavedChanges()) {
+      this.confirmation.open({
+        title: 'Changer de rubrique ?',
+        message: 'Les modifications sur ce formulaire seront perdues.',
+        confirmLabel: 'Changer de rubrique',
+        cancelLabel: 'Continuer',
+        destructive: true,
+      }, () => this.activateTab(tab));
+      return;
     }
+
+    this.activateTab(tab);
+  }
+
+  private activateTab(tab: 'personal' | 'health' | 'security' | 'preferences'): void {
+    if (this.editMode) this.exitEdit(false);
+    this.errorMessage = '';
     this.activeTab = tab;
   }
 
@@ -497,7 +504,18 @@ getBMIPosition(): number {
   // =============================================
 
   toggleEditMode(): void {
-    this.editMode = !this.editMode;
+    if (this.isLoading || (this.activeTab !== 'personal' && this.activeTab !== 'health')) return;
+    if (this.editMode) {
+      this.cancelEdit();
+      return;
+    }
+    this.errorMessage = '';
+    this.editMode = true;
+    this.focusAfterRender(this.activeTab === 'personal' ? 'profile-first-name' : 'profile-height');
+  }
+
+  private focusAfterRender(id: string): void {
+    afterNextRender(() => this.document.getElementById(id)?.focus(), { injector: this.injector });
   }
 
   cancelEdit(): void {
@@ -515,9 +533,11 @@ getBMIPosition(): number {
     this.exitEdit();
   }
 
-  private exitEdit(): void {
+  private exitEdit(restoreFocus = true): void {
     this.editMode = false;
+    this.errorMessage = '';
     this.populateForms();
+    if (restoreFocus) this.focusAfterRender(`edit-${this.activeTab}`);
   }
 
   private hasUnsavedChanges(): boolean {
@@ -737,6 +757,7 @@ getBMIPosition(): number {
   // =============================================
 
   private showSuccess(message: string): void {
+    this.errorMessage = '';
     this.successMessage = message;
     this.showSuccessMessage = true;
     setTimeout(() => {
@@ -745,8 +766,8 @@ getBMIPosition(): number {
   }
 
   private showError(message: string): void {
-    console.error('Error:', message);
-    alert(message); // Replace with proper notification system
+    this.showSuccessMessage = false;
+    this.errorMessage = message;
   }
 
 

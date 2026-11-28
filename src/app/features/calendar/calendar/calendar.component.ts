@@ -68,6 +68,13 @@ const EVENT_META: Record<CalendarTask['task_type'], {
 
 import { DialogDirective } from '@app/shared/components/dialog/dialog.directive';
 
+const weekDateFormat = new Intl.DateTimeFormat('fr-FR', {
+  day: 'numeric', month: 'long', year: 'numeric'
+});
+const weekdayDateFormat = new Intl.DateTimeFormat('fr-FR', {
+  weekday: 'long', day: 'numeric', month: 'long'
+});
+
 @Component({
   selector: 'app-calendar',
   standalone: true,
@@ -195,7 +202,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         updated_at: today.toISOString(),
         title: 'Entraînement HIIT Matinal',
         task_type: 'workout',
-        task_date: today.toISOString().split('T')[0],
+        task_date: this.formatDateForInput(today),
         reminder_time: '07:00',
         duration: 45,
         description: 'Séance d\'entraînement haute intensité pour commencer la journée',
@@ -209,7 +216,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         updated_at: today.toISOString(),
         title: 'Objectif: 10,000 pas',
         task_type: 'goal',
-        task_date: today.toISOString().split('T')[0],
+        task_date: this.formatDateForInput(today),
         description: 'Marcher 10,000 pas aujourd\'hui',
         is_completed: true,
         priority: 'medium'
@@ -221,7 +228,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         updated_at: today.toISOString(),
         title: 'Musculation - Haut du corps',
         task_type: 'workout',
-        task_date: this.addDays(today, 1).toISOString().split('T')[0],
+        task_date: this.formatDateForInput(this.addDays(today, 1)),
         reminder_time: '18:00',
         duration: 75,
         description: 'Séance de musculation ciblée haut du corps',
@@ -235,7 +242,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         updated_at: today.toISOString(),
         title: 'Jour de repos actif',
         task_type: 'rest',
-        task_date: this.addDays(today, 2).toISOString().split('T')[0],
+        task_date: this.formatDateForInput(this.addDays(today, 2)),
         description: 'Récupération active avec étirements et mobilité',
         is_completed: false,
         priority: 'medium'
@@ -247,7 +254,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         updated_at: today.toISOString(),
         title: 'Prep meal hebdomadaire',
         task_type: 'nutrition',
-        task_date: this.addDays(today, 3).toISOString().split('T')[0],
+        task_date: this.formatDateForInput(this.addDays(today, 3)),
         reminder_time: '14:00',
         duration: 120,
         description: 'Préparation des repas pour la semaine',
@@ -261,7 +268,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         updated_at: today.toISOString(),
         title: 'Cardio Course',
         task_type: 'workout',
-        task_date: this.addDays(today, 4).toISOString().split('T')[0],
+        task_date: this.formatDateForInput(this.addDays(today, 4)),
         reminder_time: '06:30',
         duration: 30,
         description: 'Course matinale dans le parc',
@@ -275,7 +282,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
         updated_at: today.toISOString(),
         title: 'Yoga & Étirements',
         task_type: 'rest',
-        task_date: this.addDays(today, 5).toISOString().split('T')[0],
+        task_date: this.formatDateForInput(this.addDays(today, 5)),
         reminder_time: '19:00',
         duration: 45,
         description: 'Séance de yoga pour la détente et la flexibilité',
@@ -358,9 +365,10 @@ export class CalendarComponent implements OnInit, OnDestroy {
   }
 
   private getEventsForDate(date: Date): CalendarTask[] {
-    return this.events.filter(event =>
-      this.isSameDate(new Date(event.task_date), date)
-    );
+    const dateKey = this.formatDateForInput(date);
+    return this.events
+      .filter(event => event.task_date.slice(0, 10) === dateKey)
+      .sort((a, b) => (a.reminder_time || '24:00').localeCompare(b.reminder_time || '24:00'));
   }
 
   private calculateDayCompletionPercentage(events: CalendarTask[]): number {
@@ -373,32 +381,51 @@ export class CalendarComponent implements OnInit, OnDestroy {
   // NAVIGATION
   // =============================================
 
-  previousMonth(): void {
-    this.currentDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() - 1, 1);
-    this.buildCalendarViews();
-    this.calculateStats();
+  get periodLabel(): string {
+    return this.currentView === 'month' ? 'mois' : this.currentView === 'week' ? 'semaine' : 'jour';
   }
 
-  nextMonth(): void {
-    this.currentDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 1);
+  get periodTitle(): string {
+    if (this.currentView === 'day') return weekdayDateFormat.format(this.selectedDate);
+    if (this.currentView === 'week') {
+      const monday = this.getMonday(this.currentDate);
+      return weekDateFormat.formatRange(monday, this.addDays(monday, 6));
+    }
+    return `${this.monthNames[this.currentDate.getMonth()]} ${this.currentDate.getFullYear()}`;
+  }
+
+  movePeriod(direction: -1 | 1): void {
+    if (this.currentView === 'month') {
+      this.currentDate = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + direction, 1);
+    } else {
+      this.currentDate = this.addDays(this.currentDate, direction * (this.currentView === 'week' ? 7 : 1));
+    }
+
+    this.selectedDate = new Date(this.currentDate);
     this.buildCalendarViews();
     this.calculateStats();
   }
 
   goToToday(): void {
     this.currentDate = new Date();
-    this.selectedDate = new Date();
+    this.selectedDate = new Date(this.currentDate);
     this.buildCalendarViews();
     this.calculateStats();
   }
 
   changeView(view: 'month' | 'week' | 'day'): void {
     this.currentView = view;
+    this.currentDate = new Date(this.selectedDate);
     this.buildCalendarViews();
+    this.calculateStats();
   }
 
   selectDate(day: CalendarDay): void {
     this.selectedDate = new Date(day.date);
+    if (this.currentView !== 'month') {
+      this.currentDate = new Date(day.date);
+      this.calculateStats();
+    }
     this.buildCalendarViews();
   }
 
@@ -547,7 +574,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
   onDrop(event: DragEvent, day: CalendarDay): void {
     event.preventDefault();
 
-    if (this.draggedEvent && !this.isSameDate(new Date(this.draggedEvent.task_date), day.date)) {
+    if (this.draggedEvent && this.draggedEvent.task_date.slice(0, 10) !== this.formatDateForInput(day.date)) {
       this.moveEventToDate(this.draggedEvent, day.date);
     }
 
@@ -555,7 +582,7 @@ export class CalendarComponent implements OnInit, OnDestroy {
   }
 
   private moveEventToDate(event: CalendarTask, newDate: Date): void {
-    event.task_date = newDate.toISOString().split('T')[0];
+    event.task_date = this.formatDateForInput(newDate);
     event.updated_at = new Date().toISOString();
 
     this.buildCalendarViews();
@@ -575,12 +602,8 @@ export class CalendarComponent implements OnInit, OnDestroy {
   // =============================================
 
   private calculateStats(): void {
-    const year = this.currentDate.getFullYear();
-    const month = this.currentDate.getMonth();
-    const monthEvents = this.events.filter(e => {
-      const eventDate = new Date(e.task_date);
-      return eventDate.getFullYear() === year && eventDate.getMonth() === month;
-    });
+    const monthKey = this.formatDateForInput(this.currentDate).slice(0, 7);
+    const monthEvents = this.events.filter(event => event.task_date.slice(0, 7) === monthKey);
 
     const workoutEvents = monthEvents.filter(e => e.task_type === 'workout');
     const completedEvents = monthEvents.filter(e => e.is_completed);
@@ -743,7 +766,9 @@ export class CalendarComponent implements OnInit, OnDestroy {
   }
 
   private formatDateForInput(date: Date): string {
-    return date.toISOString().split('T')[0];
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${date.getFullYear()}-${month}-${day}`;
   }
 
   private getDefaultTime(): string {
