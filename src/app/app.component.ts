@@ -10,7 +10,6 @@ import { AuthService } from './services/auth.service';
 import { PwaService } from './core/services/pwa.service';
 import { ReminderService } from './core/services/reminder.service';
 import { BackendWakeService, EXPECTED_WAKE_SECONDS } from './core/services/backend-wake.service';
-import { ExercisesService } from './services/exercises.service';
 import { ConfirmationComponent } from './shared/components/confirmation/confirmation.component';
 import { ConfirmationService } from './shared/components/confirmation/confirmation.service';
 
@@ -19,13 +18,13 @@ import { ConfirmationService } from './shared/components/confirmation/confirmati
   standalone: true,
   imports: [CommonModule, RouterModule, ConfirmationComponent],
   template: `
-    <aside class="wake-notice" *ngIf="showWakeNotice() || (wake.failed() && !wake.dismissed() && isOnline)"
+    <aside class="wake-notice" *ngIf="isOnline && !wake.dismissed() && (showWakeNotice() || wake.failed() || (authService.guestConnectionFailed$ | async))"
            aria-label="État du serveur">
       <div role="status">
-        <strong>{{ wake.failed() ? 'Serveur injoignable' : 'Connexion au serveur…' }}</strong>
-        <span>{{ wake.failed() ? 'Les fonctions en ligne sont indisponibles.' : 'Les fonctions en ligne peuvent prendre quelques secondes.' }}</span>
+        <strong>{{ wake.failed() || (authService.guestConnectionFailed$ | async) ? 'Connexion au serveur indisponible' : 'Connexion au serveur…' }}</strong>
+        <span>{{ authService.isLocalGuest ? 'Ton espace local est disponible. Les fonctions en ligne reprennent dès que le serveur répond.' : 'Les fonctions en ligne peuvent prendre quelques secondes.' }}</span>
       </div>
-      <button *ngIf="wake.failed()" type="button" class="banner-action" (click)="wake.retry()">Réessayer</button>
+      <button *ngIf="wake.failed() || (authService.guestConnectionFailed$ | async)" type="button" class="banner-action" (click)="retryBackend()">Réessayer</button>
       <button type="button" class="banner-dismiss" (click)="wake.dismiss()" aria-label="Fermer l’avis">×</button>
     </aside>
 
@@ -185,8 +184,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
-    private authService: AuthService,
-    private exercisesService: ExercisesService,
+    public authService: AuthService,
     public pwa: PwaService,
     private reminders: ReminderService,
     public wake: BackendWakeService
@@ -210,7 +208,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.trackRouteChanges();
-    this.performInitialChecks();
+    this.authService.connectGuest();
 
     // Service worker + rattrapage des rappels. Les deux echouent en silence
     // si la plateforme ne les supporte pas : l'app fonctionne sans.
@@ -236,6 +234,8 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     window.clearTimeout(this.navigationTimer);
+    window.removeEventListener('online', this.onOnline);
+    window.removeEventListener('offline', this.onOffline);
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -268,61 +268,23 @@ export class AppComponent implements OnInit, OnDestroy {
     });
   }
 
+  retryBackend(): void {
+    this.wake.retry();
+    this.authService.connectGuest();
+  }
+
   private setupOnlineStatusMonitoring(): void {
-    window.addEventListener('online', () => {
-      setTimeout(() => {
-        this.isOnline = true;
-        this.performConnectivityCheck();
-      });
-    });
-
-    window.addEventListener('offline', () => {
-      setTimeout(() => {
-        this.isOnline = false;
-      });
-    });
+    window.addEventListener('online', this.onOnline);
+    window.addEventListener('offline', this.onOffline);
   }
 
-  private performInitialChecks(): void {
-    // Test API connection on app start
-    this.testApiConnection();
-    
-    // Check auth status
-    this.checkAuthStatus();
-  }
+  private readonly onOnline = (): void => {
+    this.isOnline = true;
+    if (this.wake.failed()) this.wake.retry();
+    this.authService.connectGuest();
+  };
 
-  private testApiConnection(): void {
-    if (!this.exercisesService?.testConnection) {
-      return;
-    }
-
-    this.exercisesService.testConnection().subscribe({
-      next: () => {
-        // Connection successful
-      },
-      error: (error) => {
-        this.showConnectionError();
-      }
-    });
-  }
-
-  private checkAuthStatus(): void {
-    // Auth status check completed silently
-  }
-
-  private performConnectivityCheck(): void {
-    // Perform a quick connectivity test when coming back online
-    if (this.exercisesService?.testConnection) {
-      this.exercisesService.testConnection();
-      this.testApiConnection();
-    }
-  }
-
-  private showConnectionError(): void {
-    if (!this.isOnline) {
-      return; // Don't show API error if already offline
-    }
-
-    console.error('Impossible de se connecter au serveur');
-  }
+  private readonly onOffline = (): void => {
+    this.isOnline = false;
+  };
 }

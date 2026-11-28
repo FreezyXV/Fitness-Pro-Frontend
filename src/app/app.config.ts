@@ -80,6 +80,14 @@ export function initializeAuth(authService: AuthService): () => Promise<boolean>
           userEmail: storedUser?.email || 'none'
         });
 
+        if (storedUser && authService.isGuestMode) {
+          authService.tokenSubject.next(storedToken);
+          authService.currentUserSubject.next(storedUser);
+          authService.isInitializedSubject.next(true);
+          resolve(true);
+          return;
+        }
+
         if (storedToken && storedUser) {
           // Restore session from storage
           console.log('🔄 APP_INITIALIZER: Restoring session from storage');

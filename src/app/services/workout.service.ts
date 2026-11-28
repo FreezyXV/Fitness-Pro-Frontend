@@ -1,5 +1,6 @@
 // src/app/services/workout.service.ts - FIXED TYPE ERRORS
 import { Injectable } from '@angular/core';
+import { AuthService } from './auth.service';
 import {
   HttpClient,
   HttpParams,
@@ -60,7 +61,7 @@ export class WorkoutService {
   // Cache
   private cache = new Map<string, { data: any; timestamp: number }>();
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient, private auth: AuthService) {
     this.initializeService();
   }
 
@@ -147,7 +148,7 @@ export class WorkoutService {
   }
 
   getCurrentTemplate(): Observable<Workout | null> {
-    const cacheKey = 'current-template';
+    const cacheKey = `templates:current:${this.auth.currentUser?.id ?? 'anonymous'}`;
 
     const cached = this.getCachedData<Workout>(cacheKey);
     if (cached) {

@@ -39,14 +39,13 @@
 
         <p class="auth-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
         <button type="submit" class="submit-button fp-pending" [disabled]="loginForm.invalid || isLoading"
-                [attr.aria-busy]="isLoading && !isGuestLoading ? 'true' : null">
-          {{ isLoading && !isGuestLoading ? 'Connexion en cours…' : 'Se connecter' }}
+                [attr.aria-busy]="isLoading ? 'true' : null">
+          {{ isLoading ? 'Connexion en cours…' : 'Se connecter' }}
         </button>
       </form>
 
-      <button type="button" class="guest-button fp-pending" (click)="onGuestLogin()" [disabled]="isLoading"
-              [attr.aria-busy]="isGuestLoading ? 'true' : null">
-        {{ isGuestLoading ? 'Ouverture de l’espace invité…' : 'Continuer en tant qu’invité' }}
+      <button type="button" class="guest-button" (click)="onGuestLogin()" [disabled]="isLoading">
+        Continuer en tant qu’invité
       </button>
       <p class="register-link">
         Pas encore de compte ?

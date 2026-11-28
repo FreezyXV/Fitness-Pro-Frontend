@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterModule } from '@angular/router';
+import { distinctUntilChanged, of, switchMap } from 'rxjs';
+import { AuthService } from '@app/services/auth.service';
 
 import { OnboardingService } from '@app/services/onboarding.service';
 import { TrainingLogService } from '@app/services/training-log.service';
@@ -46,8 +48,11 @@ export class DashboardComponent {
   });
 
   constructor() {
-    this.workouts.getCurrentTemplate().pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(plan => this.plan.set(plan?.id ? plan : null));
+    inject(AuthService).token$.pipe(
+      distinctUntilChanged(),
+      switchMap(token => token ? this.workouts.getCurrentTemplate() : of(null)),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(plan => this.plan.set(plan?.id ? plan : null));
   }
 
   weekLabel(date: Date): string {

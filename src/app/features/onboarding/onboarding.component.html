@@ -171,22 +171,16 @@
         <button type="button" class="ob-primary" (click)="startSuggested()">
           Voir ce programme
         </button>
-        <button type="button" class="ob-ghost" (click)="goToDashboard()">
-          Explorer l'app d'abord
-        </button>
       </ng-container>
 
-      <!-- Honnetete : si aucun programme n'a pu etre charge, on le dit plutot
-           que d'inventer une recommandation. -->
       <ng-template #noProgram>
-        <p class="ob-lead">
-          Aucun programme n'a pu être chargé pour l'instant — le serveur est
-          peut-être encore en train de démarrer. Tes réponses sont enregistrées.
+        <p class="ob-lead" role="status">
+          {{ saving() ? 'Recherche d’un programme adapté…' : 'Tes réponses sont enregistrées. Tu peux choisir un programme depuis les séances.' }}
         </p>
-        <button type="button" class="ob-primary" (click)="goToDashboard()">
-          Continuer
-        </button>
       </ng-template>
+      <button type="button" [class.ob-ghost]="suggestion()" [class.ob-primary]="!suggestion()" (click)="goToDashboard()">
+        Continuer vers le tableau de bord
+      </button>
     </div>
   </main>
 </div>

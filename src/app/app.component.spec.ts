@@ -11,7 +11,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppComponent } from './app.component';
 import { ExercisesService } from './services/exercises.service';
 import { AuthService } from './services/auth.service';
-import { BehaviorSubject, of, throwError, timer } from 'rxjs';
+import { BehaviorSubject, of, timer } from 'rxjs';
 
 // Mock components for testing
 @Component({ template: 'Dashboard' })
@@ -40,7 +40,8 @@ describe('AppComponent', () => {
     );
     exercisesServiceSpy.testConnection.and.returnValue(of({ status: 'ok' }));
 
-    const authServiceSpy = jasmine.createSpyObj('AuthService', ['getCurrentUser'], {
+    const authServiceSpy = jasmine.createSpyObj('AuthService', ['getCurrentUser', 'connectGuest'], {
+      guestConnectionFailed$: of(false),
       isInitialized$: of(true),
       currentUser$: of(null)
     });
@@ -83,21 +84,9 @@ describe('AppComponent', () => {
     expect(component.isOnline).toBe(true);
   });
 
-  it('should test API connection on init', () => {
+  it('resumes a local guest connection when the app starts', () => {
     component.ngOnInit();
-
-    expect(exercisesService.testConnection).toHaveBeenCalled();
-  });
-
-  it('should survive an API connection failure', () => {
-    // L'echec est traite en interne par showConnectionError() et ne doit
-    // jamais remonter jusqu'a faire echouer l'initialisation.
-    exercisesService.testConnection.and.returnValue(
-      throwError(() => ({ status: 500, message: 'Server error' }))
-    );
-
-    expect(() => component.ngOnInit()).not.toThrow();
-    expect(component.isOnline).toBe(true);
+    expect(TestBed.inject(AuthService).connectGuest).toHaveBeenCalledTimes(1);
   });
 
   it('should track route changes', fakeAsync(() => {

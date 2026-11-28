@@ -496,7 +496,7 @@ export class GuestProfileUtils {
 
     return {
       ...user,
-      name: 'Alex Moreau',
+      name: user.name && user.name !== 'Guest User' ? user.name : 'Alex Moreau',
       dateOfBirth: user.dateOfBirth || this.BIRTH_DATE,
       age: user.age ?? this.calculateAge(this.BIRTH_DATE),
       gender: user.gender || 'male',

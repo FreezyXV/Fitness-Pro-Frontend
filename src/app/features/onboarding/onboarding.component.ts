@@ -5,7 +5,8 @@
 // Les quatre premieres etapes sont a choix unique et enchainent
 // automatiquement ; la cinquieme (mesures) est facultative et peut etre sautee,
 // parce qu'exiger son poids avant meme d'avoir vu l'app fait fuir.
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -38,6 +39,7 @@ export class OnboardingComponent {
   private readonly users = inject(UserService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   /** Page visee avant la redirection par OnboardingGuard. */
   private readonly returnUrl =
@@ -165,13 +167,13 @@ export class OnboardingComponent {
     // dort. Sans ca, un backend endormi ferait rejouer l'onboarding a chaque
     // lancement, ce qui serait pire que de ne pas en avoir.
     this.onboarding.save(profile);
+    this.step.set(this.totalSteps);
 
     this.pushMeasurementsToProfile(profile);
 
-    this.onboarding.suggestProgram(profile).subscribe((program) => {
+    this.onboarding.suggestProgram(profile).pipe(takeUntilDestroyed(this.destroyRef)).subscribe((program) => {
       this.suggestion.set(program);
       this.saving.set(false);
-      this.step.set(this.totalSteps);
     });
   }
 
@@ -185,8 +187,6 @@ export class OnboardingComponent {
     if (profile.height !== null) payload['height'] = profile.height;
     if (profile.weight !== null) payload['weight'] = profile.weight;
     if (profile.gender) payload['gender'] = profile.gender;
-    payload['activity_level'] = profile.frequency >= 4 ? 'high' : profile.frequency >= 3 ? 'moderate' : 'light';
-
     if (Object.keys(payload).length === 0) return;
 
     this.users.updateProfile(payload as any).subscribe({ error: () => {} });

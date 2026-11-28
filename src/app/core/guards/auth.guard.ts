@@ -94,7 +94,7 @@ function performAuthCheck(
 ): Observable<boolean> {
   
   // Vérification rapide: token + user en mémoire
-  if (authService.token && authService.currentUser) {
+  if (authService.currentUser && authService.isAuthenticated) {
     console.log('✅ AuthGuard: User authenticated (memory):', authService.currentUser.name);
     return of(true);
   }

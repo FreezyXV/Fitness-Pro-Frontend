@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpErrorResponse } from '@angular/common/http';
-import { Observable, BehaviorSubject, throwError, timer, EMPTY, of } from 'rxjs';
-import { map, catchError, tap, retry, timeout, finalize } from 'rxjs/operators';
+import { Observable, BehaviorSubject, ReplaySubject, Subscription, throwError, EMPTY, of } from 'rxjs';
+import { map, catchError, tap, timeout, finalize } from 'rxjs/operators';
 import { Router } from '@angular/router';
 
 import {
@@ -24,6 +24,10 @@ export class AuthService {
   public tokenSubject = new BehaviorSubject<string | null>(null);
   public isInitializedSubject = new BehaviorSubject<boolean>(false);
   
+  readonly guestConnectionFailed$ = new BehaviorSubject(false);
+  private guestConnection?: ReplaySubject<string | null>;
+  private guestRequest?: Subscription;
+
   private isLoggingOut = false;
   private autoLogoutTimer: number | undefined;
 
@@ -57,7 +61,7 @@ export class AuthService {
   get isAuthenticated(): boolean {
     const hasToken = !!(this.token || this.getStoredToken());
     const hasUser = !!(this.currentUser || this.getStoredUser());
-    return hasToken && hasUser;
+    return hasUser && (hasToken || this.isGuestMode);
   }
 
   get isInitialized(): boolean {
@@ -66,6 +70,10 @@ export class AuthService {
 
   get isGuestMode(): boolean {
     return StorageUtils.getItem<boolean>(APP_CONFIG.STORAGE_KEYS.GUEST_MODE) === true;
+  }
+
+  get isLocalGuest(): boolean {
+    return this.isGuestMode && !!this.currentUser && !(this.token || this.getStoredToken());
   }
 
   // =============================================
@@ -141,13 +149,6 @@ export class AuthService {
       { headers: this.getHeaders() }
     ).pipe(
       timeout(APP_CONFIG.REQUEST_TIMEOUT),
-      retry({
-        count: 1,
-        delay: (error) => {
-          console.warn('Retrying login after error:', error);
-          return timer(1000);
-        }
-      }),
       tap(response => console.log('✅ AuthService: Login response received')),
       map(response => {
         if (response.success && response.data) {
@@ -206,6 +207,7 @@ export class AuthService {
     const token = this.token || this.getStoredToken();
     if (!token) {
       this.handleLogout();
+      this.isLoggingOut = false;
       return EMPTY;
     }
 
@@ -287,10 +289,10 @@ export class AuthService {
   private handleAuthSuccess(authResponse: AuthResponse, isGuest: boolean = false): void {
     console.log('✅ AuthService: Authentication successful');
 
-    this.setToken(authResponse.token);
-    this.updateUser(authResponse.user);
-    this.setupAutoLogout();
     StorageUtils.setItem(APP_CONFIG.STORAGE_KEYS.GUEST_MODE, isGuest);
+    this.updateUser(authResponse.user);
+    this.setToken(authResponse.token);
+    this.setupAutoLogout();
 
     console.log(`Bienvenue ${authResponse.user.name}!`);
   }
@@ -299,7 +301,6 @@ export class AuthService {
     console.log('🔄 AuthService: Handling logout');
     
     this.clearSession();
-    this.clearAutoLogout();
 
     // Only navigate if not already on login page
     if (!this.router.url.includes('/login')) {
@@ -309,7 +310,13 @@ export class AuthService {
     console.info('Vous avez été déconnecté');
   }
 
-  private clearSession(): void {
+  clearSession(): void {
+    this.clearAutoLogout();
+    this.guestRequest?.unsubscribe();
+    this.guestConnection?.next(null);
+    this.guestConnection?.complete();
+    this.guestConnection = undefined;
+    this.guestConnectionFailed$.next(false);
     console.log('🗑️ AuthService: Clearing session');
     
     this.removeToken();
@@ -465,25 +472,52 @@ export class AuthService {
   // GUEST MODE
   // =============================================
 
-  guestLogin(): Observable<AuthResponse> {
-    console.log('🔄 AuthService: Attempting guest login');
+  startGuestSession(): void {
+    if (this.isAuthenticated) return;
 
-    return this.http.post<ApiResponse<AuthResponse>>(
-      `${APP_CONFIG.API_URL}/auth/guest-login`,
-      {},
-      { headers: this.getHeaders() }
-    ).pipe(
-      timeout(APP_CONFIG.REQUEST_TIMEOUT),
-      tap(response => console.log('✅ AuthService: Guest login response received')),
-      map(response => {
-        if (response.success && response.data) {
-          response.data.user = GuestProfileUtils.applyDefaults(response.data.user);
-          this.handleAuthSuccess(response.data, true);
-          return response.data;
+    const timestamp = new Date().toISOString();
+    const user: User = {
+      id: 0,
+      name: 'Invité',
+      email: '',
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    };
+
+    StorageUtils.setItem(APP_CONFIG.STORAGE_KEYS.GUEST_MODE, true);
+    this.updateUser(user);
+    this.connectGuest();
+  }
+
+  connectGuest(): void {
+    if (!this.isLocalGuest || this.guestConnection || !navigator.onLine) return;
+
+    const connection = new ReplaySubject<string | null>(1);
+    this.guestConnection = connection;
+    this.guestConnectionFailed$.next(false);
+    this.guestRequest = this.http.post<ApiResponse<AuthResponse>>(
+      `${APP_CONFIG.API_URL}/auth/guest-login`, {}
+    ).pipe(timeout(75000)).subscribe({
+      next: ({ success, data }) => {
+        if (success && data?.token && data.user?.id) {
+          this.handleAuthSuccess({ ...data, user: GuestProfileUtils.applyDefaults(data.user) }, true);
+          this.finishGuestConnection(connection, data.token);
+        } else {
+          this.finishGuestConnection(connection, null);
         }
-        throw new Error(response.message || 'Échec de la connexion invité');
-      }),
-      catchError(this.handleError.bind(this))
-    );
+      },
+      error: () => this.finishGuestConnection(connection, null),
+    });
+  }
+
+  waitForGuestToken(): Observable<string | null> {
+    return this.guestConnection ?? of(null);
+  }
+
+  private finishGuestConnection(connection: ReplaySubject<string | null>, token: string | null): void {
+    this.guestConnection = undefined;
+    this.guestConnectionFailed$.next(token === null);
+    connection.next(token);
+    connection.complete();
   }
 }
