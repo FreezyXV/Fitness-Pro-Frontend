@@ -1,6 +1,7 @@
 // src/app/workout/create-workout.component.ts - FIXED IMPORTS
 import { Component, OnInit, OnDestroy, AfterViewInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import {
   FormsModule,
   ReactiveFormsModule,
@@ -47,7 +48,7 @@ interface WorkoutDraft {
 @Component({
   selector: 'app-create-workout',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, IconComponent],
+  imports: [LoadingStateComponent, CommonModule, FormsModule, ReactiveFormsModule, IconComponent],
   templateUrl: './create-workout.component.html',
   styleUrls: ['./create-workout.component.scss'],
 })

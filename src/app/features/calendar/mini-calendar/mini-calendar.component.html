@@ -27,11 +27,7 @@
     </button>
   </div>
 
-  <!-- Loading state -->
-  <div class="calendar-loading" *ngIf="isLoading">
-    <div class="loading-spinner"></div>
-    <span>Chargement...</span>
-  </div>
+  <app-loading-state label="Chargement du mini-calendrier…" *ngIf="isLoading" />
 
   <!-- Calendar grid -->
   <div class="calendar-grid" *ngIf="!isLoading">

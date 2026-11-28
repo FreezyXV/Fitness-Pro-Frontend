@@ -1,6 +1,7 @@
 // src/app/workout/workout-plan-detail/workout-plan-detail.component.ts
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, of } from 'rxjs'; // Added 'of'
 import { takeUntil, switchMap, catchError } from 'rxjs/operators';
@@ -13,7 +14,7 @@ import { IconComponent } from '@app/shared/components/icon/icon.component';
 @Component({
   selector: 'app-workout-plan-detail',
   standalone: true,
-  imports: [CommonModule, IconComponent],
+  imports: [LoadingStateComponent, CommonModule, IconComponent],
   templateUrl: './workout-plan-detail.component.html',
   styleUrls: ['./workout-plan-detail.component.scss'],
 })
@@ -22,7 +23,6 @@ export class WorkoutPlanDetailComponent implements OnInit, OnDestroy {
   workoutHistory: Workout[] = []; // Changed to Workout[]
   isLoading = true;
   error: string | null = null;
-  loadingProgress = 0;
 
   // UI State
   expandedExercises = new Set<number>();
@@ -90,7 +90,6 @@ export class WorkoutPlanDetailComponent implements OnInit, OnDestroy {
             return of(null); // Return observable of null for type safety
           }
 
-          this.loadingProgress = 25;
           return this.workoutService.getWorkoutTemplate(Number(id));
         }),
         switchMap((plan: Workout | null) => {
@@ -102,7 +101,6 @@ export class WorkoutPlanDetailComponent implements OnInit, OnDestroy {
           }
 
           this.workoutPlan = plan;
-          this.loadingProgress = 75;
 
           // Load workout history for this template
           return this.workoutService.getWorkoutSessions({
@@ -121,7 +119,6 @@ export class WorkoutPlanDetailComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (sessions) => {
           this.workoutHistory = sessions || [];
-          this.loadingProgress = 100;
           this.isLoading = false;
         },
         error: (error) => {

@@ -241,13 +241,7 @@
 
 
 
-  <!-- Loading State -->
-  <div *ngIf="isLoading" class="loading-section">
-    <div class="loading-card">
-      <div class="loading-spinner"></div>
-      <p class="loading-text">Chargement des exercices...</p>
-    </div>
-  </div>
+  <app-loading-state layout="cards" label="Chargement des exercices…" *ngIf="isLoading" />
 
   <!-- Error State -->
   <div *ngIf="error && !isLoading" class="error-section">

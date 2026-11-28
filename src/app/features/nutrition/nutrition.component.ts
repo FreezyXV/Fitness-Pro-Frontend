@@ -7,6 +7,7 @@ import {
   HostListener,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { FormsModule } from '@angular/forms';
 import { FilterPipe } from '@app/pipes/filter.pipe';
 import { BarcodeScannerComponent } from '@app/shared/components/barcode-scanner/barcode-scanner.component';
@@ -161,7 +162,7 @@ import { DialogDirective } from '@app/shared/components/dialog/dialog.directive'
 @Component({
   selector: 'app-nutrition',
   standalone: true,
-  imports: [DialogDirective, CommonModule, FormsModule, FilterPipe, BarcodeScannerComponent, IconComponent],
+  imports: [LoadingStateComponent, DialogDirective, CommonModule, FormsModule, FilterPipe, BarcodeScannerComponent, IconComponent],
   templateUrl: './nutrition.component.html',
   styleUrls: ['./nutrition.component.scss'],
 })

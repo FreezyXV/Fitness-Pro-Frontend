@@ -14,6 +14,7 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { ConfirmationService } from '@app/shared/components/confirmation/confirmation.service';
 import {
   FormsModule,
@@ -22,15 +23,6 @@ import {
   FormGroup,
   Validators,
 } from '@angular/forms';
-import {
-  trigger,
-  state,
-  style,
-  transition,
-  animate,
-  query,
-  stagger,
-} from '@angular/animations';
 import { RouterModule } from '@angular/router';
 import { Subject, BehaviorSubject, interval, of, Observable } from 'rxjs';
 import {
@@ -348,68 +340,10 @@ import { DialogDirective } from '@app/shared/components/dialog/dialog.directive'
 @Component({
   selector: 'app-goals',
   standalone: true,
-  imports: [DialogDirective, CommonModule, FormsModule, ReactiveFormsModule, RouterModule, IconComponent],
+  imports: [LoadingStateComponent, DialogDirective, CommonModule, FormsModule, ReactiveFormsModule, RouterModule, IconComponent],
   templateUrl: './goals.component.html',
   styleUrls: ['./goals.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  animations: [
-    trigger('slideInOut', [
-      transition(':enter', [
-        style({ transform: 'translateY(-20px)', opacity: 0 }),
-        animate(
-          '0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-          style({ transform: 'translateY(0)', opacity: 1 })
-        ),
-      ]),
-      transition(':leave', [
-        animate(
-          '0.2s ease-in',
-          style({ transform: 'translateY(-20px)', opacity: 0 })
-        ),
-      ]),
-    ]),
-
-    trigger('cardAnimation', [
-      transition(':enter', [
-        style({ transform: 'scale(0.95)', opacity: 0 }),
-        animate(
-          '0.4s cubic-bezier(0.16, 1, 0.3, 1)',
-          style({ transform: 'scale(1)', opacity: 1 })
-        ),
-      ]),
-    ]),
-
-    trigger('staggerAnimation', [
-      transition('* => *', [
-        query(
-          ':enter',
-          [
-            style({ transform: 'translateY(30px)', opacity: 0 }),
-            stagger(100, [
-              animate(
-                '0.5s cubic-bezier(0.16, 1, 0.3, 1)',
-                style({ transform: 'translateY(0)', opacity: 1 })
-              ),
-            ]),
-          ],
-          { optional: true }
-        ),
-      ]),
-    ]),
-
-    trigger('modalAnimation', [
-      transition(':enter', [
-        style({ transform: 'scale(0.9)', opacity: 0 }),
-        animate(
-          '0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-          style({ transform: 'scale(1)', opacity: 1 })
-        ),
-      ]),
-      transition(':leave', [
-        animate('0.2s ease-in', style({ transform: 'scale(0.9)', opacity: 0 })),
-      ]),
-    ]),
-  ],
 })
 export class GoalsComponent implements OnInit, OnDestroy {
   private readonly confirmation = inject(ConfirmationService);

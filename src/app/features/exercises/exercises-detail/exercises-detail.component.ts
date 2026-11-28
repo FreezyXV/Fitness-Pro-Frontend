@@ -1,11 +1,12 @@
 // src/app/exercises-filtres/exercises-detail/exercises-detail.component.ts - FIXED VIDEO LOADING
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { posterUrl, videoUrl } from '@app/utils/exercise-media';
 import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
-import { Subject, takeUntil, timer, interval, fromEvent, of, BehaviorSubject } from 'rxjs';
-import { map, switchMap, catchError, retry, delay, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Subject, Subscription, takeUntil, timer, interval, fromEvent, of, BehaviorSubject } from 'rxjs';
+import { switchMap, catchError, retry, delay, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 import { Exercise, ExerciseFilters, APP_CONFIG,  WorkoutUtils, StorageUtils } from '@shared';
 import { ExercisesService } from '@app/services/exercises.service';
@@ -14,7 +15,6 @@ import { IconComponent } from '@app/shared/components/icon/icon.component';
 interface UIState {
   isLoading: boolean;
   error: string | null;
-  loadingProgress: number;
   hasInteracted: boolean;
 }
 
@@ -42,7 +42,7 @@ interface InstructionState {
 @Component({
   selector: 'app-exercises-detail-modern',
   standalone: true,
-  imports: [CommonModule, RouterModule, IconComponent],
+  imports: [LoadingStateComponent, CommonModule, RouterModule, IconComponent],
   templateUrl: './exercises-detail.component.html',
   styleUrls: ['./exercises-detail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -55,7 +55,6 @@ export class ExercisesDetailComponent implements OnInit, OnDestroy {
   private uiState = new BehaviorSubject<UIState>({
     isLoading: false,
     error: null,
-    loadingProgress: 0,
     hasInteracted: false
   });
 
@@ -83,7 +82,6 @@ export class ExercisesDetailComponent implements OnInit, OnDestroy {
   // ===== REACTIVE GETTERS =====
   get isLoading(): boolean { return this.uiState.value.isLoading; }
   get error(): string | null { return this.uiState.value.error; }
-  get loadingProgress(): number { return this.uiState.value.loadingProgress; }
   
   get isPlaying(): boolean { return this.videoState.value.isPlaying; }
   get isMuted(): boolean { return this.videoState.value.isMuted; }
@@ -104,6 +102,7 @@ export class ExercisesDetailComponent implements OnInit, OnDestroy {
   exercise: Exercise | null = null;
   relatedExercises: Exercise[] = [];
   isFavorite = false;
+  private exerciseLoad?: Subscription;
   
   // ===== VIDEO MANAGEMENT =====
   private currentVideoUrl = '';
@@ -242,22 +241,20 @@ export class ExercisesDetailComponent implements OnInit, OnDestroy {
   // ===== DATA LOADING =====
 
   private loadExercise(id: number): void {
-    this.updateUIState({ isLoading: true, error: null, loadingProgress: 10 });
+    this.exerciseLoad?.unsubscribe();
+    this.exercise = null;
+    this.relatedExercises = [];
+    this.updateUIState({ isLoading: true, error: null });
     
-    this.exercisesService.getExercise(id).pipe(
-      takeUntil(this.destroy$),
-      map(exercise => {
-        this.updateUIState({ loadingProgress: 40 });
-        return exercise;
-      }),
+    this.exerciseLoad = this.exercisesService.getExercise(id).pipe(
       switchMap(exercise => {
         if (exercise) {
           this.exercise = exercise;
           this.isFavorite = this.exercisesService.isFavorite(exercise.id);
           this.setupVideo();
           this.loadUserProgress();
-          this.updateUIState({ loadingProgress: 70 });
-          
+          this.updateUIState({ isLoading: false });
+
           // Load related exercises
           return this.exercisesService.getRelatedExercises(exercise.id);
         }
@@ -268,19 +265,12 @@ export class ExercisesDetailComponent implements OnInit, OnDestroy {
         this.updateUIState({ error: 'Erreur lors du chargement de l\'exercice' });
         this.loadMockExercise(id);
         return of([]);
-      })
+      }),
+      takeUntil(this.destroy$)
     ).subscribe({
       next: (relatedExercises) => {
         this.relatedExercises = relatedExercises;
-        this.updateUIState({ 
-          isLoading: false, 
-          loadingProgress: 100 
-        });
-        
-        // Reset progress after animation
-        timer(500).subscribe(() => {
-          this.updateUIState({ loadingProgress: 0 });
-        });
+        this.updateUIState({ isLoading: false });
 
         this.performanceMetrics.totalLoadTime = performance.now() - this.performanceMetrics.loadStartTime;
         console.log('✅ Exercise loaded successfully:', this.exercise?.name);

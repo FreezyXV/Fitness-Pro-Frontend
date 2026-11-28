@@ -1,6 +1,7 @@
 // src/app/exercises-filtres/exercises-detail/exercise-card.component.ts - Enhanced Dashboard Style
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy, ElementRef, ViewChild, HostListener, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { posterUrl, videoUrl } from '@app/utils/exercise-media';
 import { RouterModule, Router } from '@angular/router';
 import { Subject, takeUntil, timer, of } from 'rxjs';
@@ -13,7 +14,7 @@ import { IconComponent } from '@app/shared/components/icon/icon.component';
 @Component({
   selector: 'app-exercise-card-enhanced',
   standalone: true,
-  imports: [CommonModule, RouterModule, IconComponent],
+  imports: [LoadingStateComponent, CommonModule, RouterModule, IconComponent],
   templateUrl: './exercise-card.component.html',
   styleUrls: ['./exercise-card.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush

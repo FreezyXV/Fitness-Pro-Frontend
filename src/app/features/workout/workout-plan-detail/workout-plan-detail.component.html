@@ -369,19 +369,7 @@
 
 <!-- Enhanced Loading Template -->
 <ng-template #loadingTemplate>
-  <div class="loading-container">
-    <div class="loading-content">
-      <div class="loading-animation">
-        <div class="loading-spinner"></div>
-      </div>
-      <p class="loading-text">Chargement du programme...</p>
-      <div class="loading-progress" *ngIf="loadingProgress > 0">
-        <div class="progress-track"></div>
-        <div class="progress-fill" [style.width.%]="loadingProgress"></div>
-        <span class="progress-text">{{ loadingProgress | number:'1.0-0' }}%</span>
-      </div>
-    </div>
-  </div>
+  <app-loading-state layout="program" label="Chargement du programme…" *ngIf="isLoading" />
 </ng-template>
 
 <!-- Enhanced Error State -->

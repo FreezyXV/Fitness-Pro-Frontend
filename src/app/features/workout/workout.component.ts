@@ -10,6 +10,7 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { ConfirmationService } from '@app/shared/components/confirmation/confirmation.service';
 import { FormsModule } from '@angular/forms';
 import { WorkoutPlanCardComponent } from './workout-plan-card/workout-plan-card.component';
@@ -47,7 +48,7 @@ interface WorkoutFilters {
 @Component({
   selector: 'app-workout',
   standalone: true,
-  imports: [CommonModule, FormsModule, WorkoutPlanCardComponent, IconComponent],
+  imports: [LoadingStateComponent, CommonModule, FormsModule, WorkoutPlanCardComponent, IconComponent],
   templateUrl: './workout.component.html',
   styleUrls: ['./workout.component.scss'],
 })

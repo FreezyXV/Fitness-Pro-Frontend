@@ -69,7 +69,9 @@
     </button>
   </nav>
 
-  <div class="content-wrapper">
+  <app-loading-state layout="rows" label="Chargement du journal nutrition…" *ngIf="isLoading" />
+
+  <div class="content-wrapper" *ngIf="!isLoading">
     <!-- ===== ONGLET BASE DE DONNÉES D'ALIMENTS ===== -->
     <div class="tab-content" *ngIf="activeTab === 'database'">
       <!-- En-tête de la base de données -->
@@ -1976,13 +1978,7 @@
     </div>
   </div>
 
-  <!-- ===== LOADING OVERLAY ===== -->
-  <div class="loading-overlay" *ngIf="isLoading">
-    <div class="loading-spinner">
-      <div class="spinner"></div>
-      <p>Chargement...</p>
-    </div>
-  </div>
+
 </div>
 
 <!-- Scanner de code-barres. Monte a la demande : la camera n'est jamais

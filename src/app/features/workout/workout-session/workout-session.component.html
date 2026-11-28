@@ -2,8 +2,7 @@
 
   <!-- ============ CHARGEMENT / ERREUR ============ -->
   <div class="state-screen" *ngIf="phase() === 'loading'">
-    <div class="spinner"></div>
-    <p>Préparation de la séance…</p>
+    <app-loading-state label="Préparation de la séance…" />
   </div>
 
   <div class="state-screen" *ngIf="phase() === 'error'">

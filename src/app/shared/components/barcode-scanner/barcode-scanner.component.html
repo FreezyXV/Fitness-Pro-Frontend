@@ -61,8 +61,7 @@
 
     <!-- ============ AUTORISATION ============ -->
     <div class="modal-body scanner-body scanner-centered" *ngIf="state() === 'requesting'">
-      <div class="spinner" aria-hidden="true"></div>
-      <p>Autorise l'accès à la caméra…</p>
+      <app-loading-state label="Autorise l'accès à la caméra…" />
     </div>
 
     <!-- ============ SCAN ============ -->
@@ -77,8 +76,7 @@
 
     <!-- ============ RECHERCHE ============ -->
     <div class="modal-body scanner-body scanner-centered" *ngIf="state() === 'looking-up'">
-      <div class="spinner" aria-hidden="true"></div>
-      <p>Recherche du produit…</p>
+      <app-loading-state label="Recherche du produit…" />
     </div>
 
     <!-- ============ INTROUVABLE ============ -->

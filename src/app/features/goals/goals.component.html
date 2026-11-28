@@ -1,16 +1,5 @@
 <!-- Enhanced Goals Component - Improved UX/UI Design -->
 <div class="goals-container">
-  <!-- Loading Screen -->
-  <div *ngIf="isLoading" class="loading-overlay">
-    <div class="loading-content">
-      <div class="loading-icon"><app-icon name="target"></app-icon></div>
-      <div class="loading-text">Chargement de vos objectifs...</div>
-      <div class="loading-bar">
-        <div class="loading-progress"></div>
-      </div>
-    </div>
-  </div>
-
   <!-- Etiquette de donnees d'exemple.
        La route /goals est publique : un visiteur non connecte y voit des
        objectifs de demonstration. Ne pas le dire reviendrait a lui presenter
@@ -25,7 +14,7 @@
   </div>
 
   <!-- Success Notification -->
-  <div *ngIf="showSuccessMessage" class="notification success" [@slideInOut]>
+  <div *ngIf="showSuccessMessage" class="notification success fp-feedback-enter" role="status">
     <span class="notification-icon"><app-icon name="check-circle"></app-icon></span>
     <span>{{ successMessage }}</span>
   </div>
@@ -52,7 +41,7 @@
   </header>
 
   <!-- Enhanced Filters Section -->
-  <div class="filters-section" [@cardAnimation]>
+  <div class="filters-section">
     <div class="filters-backdrop" *ngIf="showMobileFilters" (click)="closeMobileFilters()"></div>
     <div class="filters-card" id="secondary-page-filters" [class.mobile-open]="showMobileFilters"
          [attr.role]="showMobileFilters ? 'dialog' : null" [attr.aria-label]="showMobileFilters ? 'Filtres' : null">
@@ -152,11 +141,12 @@
 
 
 
+  <app-loading-state layout="rows" label="Chargement des objectifs…" *ngIf="isLoading && !filteredGoals.length" />
+
   <!-- Enhanced Goals Grid -->
   <div
     class="goals-grid"
     [class]="viewMode"
-    [@staggerAnimation]="filteredGoals.length"
   >
     <!-- Empty State -->
     <div *ngIf="filteredGoals.length === 0 && !isLoading" class="empty-state goal-empty">
@@ -203,7 +193,7 @@
       [class.not-started]="goal.status === 'not-started'"
       [style.animation-delay.ms]="i * 100"
       (click)="openGoalDetails(goal)"
-      [@cardAnimation]
+
     >
       <!-- Card Header -->
       <div class="card-header">
@@ -1164,10 +1154,10 @@
           <button
             type="submit"
             (click)="saveGoal()"
-            class="btn btn-primary"
-            [disabled]="goalForm.invalid || isSaving"
+            class="btn btn-primary fp-pending"
+            [disabled]="goalForm.invalid || isSaving" [attr.aria-busy]="isSaving ? 'true' : null"
           >
-            <div *ngIf="isSaving" class="loading-spinner"></div>
+
             <span *ngIf="!isSaving">{{ isEditMode ? 'Enregistrer les modifications' : 'Créer l\'objectif' }}</span>
             <span *ngIf="isSaving">
               <span *ngIf="isEditMode">Enregistrement...</span>
@@ -1349,7 +1339,7 @@
       </div>
 
       </div>
-      
+
       <div class="modal-footer">
         <div class="modal-actions">
           <button
@@ -1363,10 +1353,10 @@
           <button
             type="submit"
             (click)="saveMilestone()"
-            class="btn btn-primary"
-            [disabled]="milestoneForm.invalid || isSaving"
+            class="btn btn-primary fp-pending"
+            [disabled]="milestoneForm.invalid || isSaving" [attr.aria-busy]="isSaving ? 'true' : null"
           >
-            <div *ngIf="isSaving" class="loading-spinner"></div>
+
             <span *ngIf="!isSaving">Ajouter l'étape</span>
             <span *ngIf="isSaving">Création en cours...</span>
           </button>

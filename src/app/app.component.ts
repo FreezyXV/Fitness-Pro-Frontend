@@ -1,9 +1,9 @@
 // app.component.ts - VERSION CORRIGÉE
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, NavigationEnd, NavigationStart, RouterModule } from '@angular/router';
+import { Router, NavigationCancel, NavigationEnd, NavigationError, NavigationSkipped, NavigationStart, RouterModule } from '@angular/router';
 import { Subject } from 'rxjs';
-import { filter, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 
 import { AppearanceService } from './core/services/appearance.service';
 import { AuthService } from './services/auth.service';
@@ -29,12 +29,8 @@ import { ConfirmationService } from './shared/components/confirmation/confirmati
       <button type="button" class="banner-dismiss" (click)="wake.dismiss()" aria-label="Fermer l’avis">×</button>
     </aside>
 
-    <!-- Loading Overlay -->
-    <div class="loading-overlay" *ngIf="isLoading">
-      <div class="loading-spinner">
-        <div class="spinner"></div>
-        <p>Chargement...</p>
-      </div>
+    <div class="fp-route-indicator" *ngIf="isLoading" role="status">
+      <span class="fp-route-label">Chargement de la page…</span>
     </div>
 
     <!-- Main Router Outlet -->
@@ -67,48 +63,6 @@ import { ConfirmationService } from './shared/components/confirmation/confirmati
     </div>
   `,
   styles: [`
-    .loading-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 9999;
-    }
-
-    /* La carte de chargement etait BLANCHE, au milieu d'une application
-       entierement sombre : un rectangle eclatant a chaque demarrage.
-       Ces styles sont en CSS pur (pas de @use) : Angular ne compile pas les
-       styles inline d'un composant en SCSS. Les valeurs reprennent donc a la
-       main les tokens de variables.scss (palette "Fonte & Craie"). */
-    .loading-spinner {
-      background: var(--fp-surface);
-      border: 1px solid var(--fp-line);
-      color: var(--fp-ink);
-      padding: 2rem;
-      border-radius: 12px;
-      text-align: center;
-    }
-
-    .spinner {
-      width: 28px;
-      height: 28px;
-      border: 2px solid var(--fp-line);
-      border-top-color: var(--fp-ink-secondary);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      margin: 0 auto 1rem;
-    }
-
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-
     /* Bandeau ambre plein avec du texte BLANC dessus, soit 2,1:1 — et pose
        a 20px du bas, donc par-dessus la barre d'onglets mobile. Il devient une
        pastille sombre a texte colore, placee au-dessus de la barre. */
@@ -218,6 +172,8 @@ import { ConfirmationService } from './shared/components/confirmation/confirmati
 export class AppComponent implements OnInit, OnDestroy {
   private readonly confirmation = inject(ConfirmationService);
   private destroy$ = new Subject<void>();
+  private navigationTimer?: number;
+  private navigationId?: number;
 
   title = 'FitnessPro';
   isLoading = false;
@@ -254,7 +210,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.trackRouteChanges();
-    this.setupLoadingState();
     this.performInitialChecks();
 
     // Service worker + rattrapage des rappels. Les deux echouent en silence
@@ -280,35 +235,36 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    window.clearTimeout(this.navigationTimer);
     this.destroy$.next();
     this.destroy$.complete();
   }
 
 
   private trackRouteChanges(): void {
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationStart || event instanceof NavigationEnd),
-      takeUntil(this.destroy$)
-    ).subscribe(event => {
+    this.router.events.pipe(takeUntil(this.destroy$)).subscribe(event => {
       if (event instanceof NavigationStart) {
         this.confirmation.dismiss();
-        return;
+        window.clearTimeout(this.navigationTimer);
+        this.navigationId = event.id;
+        if (!this.isLoading) {
+          this.navigationTimer = window.setTimeout(() => {
+            this.isLoading = true;
+          }, 160);
+        }
       }
-      setTimeout(() => {
-        this.currentRoute = event.url;
-      });
-    });
-  }
 
-  private setupLoadingState(): void {
-    // Subscribe to global loading states
-    this.exercisesService?.loading$?.pipe(
-      takeUntil(this.destroy$)
-    ).subscribe(loading => {
-      // Use setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
-      setTimeout(() => {
-        this.isLoading = loading;
-      });
+      if (event instanceof NavigationEnd || event instanceof NavigationCancel ||
+          event instanceof NavigationError || event instanceof NavigationSkipped) {
+        if (this.navigationId === event.id) {
+          window.clearTimeout(this.navigationTimer);
+          this.navigationId = undefined;
+          this.isLoading = false;
+        }
+        if (event instanceof NavigationEnd) {
+          this.currentRoute = event.url;
+        }
+      }
     });
   }
 

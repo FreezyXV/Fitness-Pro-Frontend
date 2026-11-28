@@ -87,11 +87,7 @@
           </div>
         </div>
 
-        <!-- Enhanced Loading State -->
-        <div class="video-loading" *ngIf="videoLoading">
-          <div class="loading-spinner"></div>
-          <span>Chargement de la vidéo...</span>
-        </div>
+        <app-loading-state label="Chargement de la vidéo…" class="fp-media-status" *ngIf="videoLoading" />
 
         <!-- Enhanced Error State -->
         <div class="video-error" *ngIf="videoError">

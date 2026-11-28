@@ -7,6 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WorkoutService } from '@app/services/workout.service';
@@ -52,7 +53,7 @@ const RESUME_KEY = 'fitnesspro.activeSession';
 @Component({
   selector: 'app-workout-session',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [LoadingStateComponent, CommonModule, FormsModule, IconComponent],
   templateUrl: './workout-session.component.html',
   styleUrls: ['./workout-session.component.scss'],
 })

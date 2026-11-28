@@ -17,12 +17,12 @@
       </nav>
     </aside>
 
-    <div class="profile-content" [attr.aria-busy]="isLoading">
-      <p class="profile-feedback" *ngIf="isLoading" role="status">Chargement du profil…</p>
+    <div class="profile-content">
+      <app-loading-state layout="form" label="Chargement du profil…" *ngIf="isLoadingProfile" />
       <p class="profile-feedback" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
-      <p class="profile-feedback is-success" *ngIf="showSuccessMessage" role="status">{{ successMessage }}</p>
+      <p class="profile-feedback is-success fp-feedback-enter" *ngIf="showSuccessMessage" role="status">{{ successMessage }}</p>
 
-      <ng-container *ngIf="!isLoading">
+      <ng-container *ngIf="!isLoadingProfile">
         <section *ngIf="activeTab === 'personal'" aria-labelledby="profile-personal">
           <div class="profile-section-head">
             <h2 id="profile-personal">Informations personnelles</h2>
@@ -99,8 +99,11 @@
                 </div>
               </div>
               <div class="settings-actions">
-                <button type="button" class="workspace-button" (click)="cancelEdit()">Annuler</button>
-                <button type="submit" class="workspace-button is-primary" [disabled]="personalForm.invalid">Enregistrer</button>
+                <button type="button" class="workspace-button" [disabled]="isLoading" (click)="cancelEdit()">Annuler</button>
+                <button type="submit" class="workspace-button is-primary fp-pending"
+                        [disabled]="personalForm.invalid || isLoading" [attr.aria-busy]="isLoading ? 'true' : null">
+                  {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+                </button>
               </div>
             </form>
           </ng-template>
@@ -133,8 +136,11 @@
                 </div>
               </div>
               <div class="settings-actions">
-                <button type="button" class="workspace-button" (click)="cancelEdit()">Annuler</button>
-                <button type="submit" class="workspace-button is-primary" [disabled]="healthForm.invalid">Enregistrer</button>
+                <button type="button" class="workspace-button" [disabled]="isLoading" (click)="cancelEdit()">Annuler</button>
+                <button type="submit" class="workspace-button is-primary fp-pending"
+                        [disabled]="healthForm.invalid || isLoading" [attr.aria-busy]="isLoading ? 'true' : null">
+                  {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+                </button>
               </div>
             </form>
           </ng-template>
@@ -232,7 +238,10 @@
           </section>
           <section class="settings-block settings-inline" aria-labelledby="profile-data">
             <div><h3 id="profile-data">Mes données</h3><p>Télécharge une copie de tes données FitnessPro.</p></div>
-            <button type="button" class="workspace-button" (click)="exportData()">Exporter mes données</button>
+            <button type="button" class="workspace-button fp-pending" (click)="exportData()"
+                    [disabled]="isLoading" [attr.aria-busy]="isLoading ? 'true' : null">
+              {{ isLoading ? 'Export en cours…' : 'Exporter mes données' }}
+            </button>
           </section>
         </section>
 
@@ -275,7 +284,10 @@
             </div>
             <div class="settings-actions">
               <button type="button" class="workspace-button" (click)="passwordForm.reset()">Réinitialiser</button>
-              <button type="submit" class="workspace-button is-primary" [disabled]="passwordForm.invalid">Enregistrer</button>
+              <button type="submit" class="workspace-button is-primary fp-pending"
+                        [disabled]="passwordForm.invalid || isLoading" [attr.aria-busy]="isLoading ? 'true' : null">
+                  {{ isLoading ? 'Enregistrement…' : 'Enregistrer' }}
+                </button>
             </div>
           </form>
         </section>

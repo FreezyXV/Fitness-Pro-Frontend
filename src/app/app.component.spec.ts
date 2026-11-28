@@ -11,7 +11,7 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppComponent } from './app.component';
 import { ExercisesService } from './services/exercises.service';
 import { AuthService } from './services/auth.service';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, of, throwError, timer } from 'rxjs';
 
 // Mock components for testing
 @Component({ template: 'Dashboard' })
@@ -51,7 +51,8 @@ describe('AppComponent', () => {
         RouterTestingModule.withRoutes([
           { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
           { path: 'dashboard', component: MockDashboardComponent },
-          { path: 'login', component: MockLoginComponent }
+          { path: 'login', component: MockLoginComponent },
+          { path: 'slow', component: MockDashboardComponent, resolve: { ready: () => timer(300) } }
         ]),
         HttpClientTestingModule,
         BrowserAnimationsModule
@@ -106,31 +107,48 @@ describe('AppComponent', () => {
     tick();
 
     expect(location.path()).toBe('/dashboard');
-    // currentRoute est affecte dans un setTimeout pour eviter
-    // ExpressionChangedAfterItHasBeenChecked : il faut laisser tourner la file.
     expect(component.currentRoute).toBe('/dashboard');
   }));
 
-  it('should mirror the service loading state', fakeAsync(() => {
+  it('keeps exercise loading feedback local to the current page', fakeAsync(() => {
+    fixture.detectChanges();
+    loading$.next(true);
+    tick(200);
     fixture.detectChanges();
 
-    loading$.next(true);
-    tick();
-    expect(component.isLoading).toBe(true);
-
-    loading$.next(false);
-    tick();
-    expect(component.isLoading).toBe(false);
+    expect(fixture.nativeElement.querySelector('.fp-route-indicator')).toBeNull();
   }));
 
-  it('should show the loading overlay while loading', () => {
-    component.isLoading = true;
+  it('shows a status only during slow navigation, then removes it on arrival', fakeAsync(() => {
     fixture.detectChanges();
+    void router.navigate(['/slow']);
+    tick(120);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.fp-route-indicator')).toBeNull();
 
-    const overlay = fixture.nativeElement.querySelector('.loading-overlay');
-    expect(overlay).toBeTruthy();
-    expect(overlay.textContent).toContain('Chargement');
-  });
+    tick(60);
+    fixture.detectChanges();
+    const indicator = fixture.nativeElement.querySelector('.fp-route-indicator');
+    expect(indicator.getAttribute('role')).toBe('status');
+    expect(indicator.textContent).toContain('Chargement de la page');
+
+    tick(120);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.fp-route-indicator')).toBeNull();
+    expect(location.path()).toBe('/slow');
+  }));
+
+  it('removes the navigation status when a slower route is superseded', fakeAsync(() => {
+    fixture.detectChanges();
+    void router.navigate(['/slow']);
+    tick(180);
+    expect(component.isLoading).toBe(true);
+
+    void router.navigate(['/login']);
+    tick(150);
+    expect(component.isLoading).toBe(false);
+    expect(location.path()).toBe('/login');
+  }));
 
   it('should render router outlet', () => {
     fixture.detectChanges();

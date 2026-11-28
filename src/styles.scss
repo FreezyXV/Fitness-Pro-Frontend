@@ -10,6 +10,8 @@
 @use 'sass:map';
 @use './appearance';
 @use './dialogs';
+@use './loading';
+@use './motion';
 @use './variables.scss' as *;
 @use './design-system' as *;
 
@@ -1015,20 +1017,7 @@ router-outlet + * {
 // Cette couche est volontairement placee en DERNIER, et volontairement en
 // `!important`.
 //
-// Les 29 feuilles de composants totalisent 36 000 lignes et contenaient
-// 144 blocs `@keyframes`, 424 declarations `transition`, 100 `animation` et
-// une centaine de halos colores. Les styles de composant Angular sont
-// encapsules par un attribut (`[_ngcontent-xxx]`), donc plus specifiques que
-// n'importe quel selecteur ecrit ici : `!important` est le seul moyen de les
-// neutraliser depuis la feuille globale.
-//
-// L'alternative — reecrire les 29 fichiers a la main — produirait le meme
-// rendu pour un risque de regression bien superieur, et la moindre regle
-// ajoutee plus tard reintroduirait le mouvement sans que rien ne l'arrete.
-//
-// EXCEPTION : `.loading-spinner` et `.loading::after`, dont la rotation
-// signale un travail en cours.
-
+// Les composants partagent un mouvement explicite défini dans _motion.scss.
 *,
 *::before,
 *::after {
@@ -1038,11 +1027,6 @@ router-outlet + * {
   // Verre depoli : coute cher au rendu et brouille le texte pose dessus.
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-
-.loading-spinner,
-.loading::after {
-  animation: spin 0.7s linear infinite !important;
 }
 
 // Les elements ne se deplacent plus, ne grossissent plus et ne pivotent plus

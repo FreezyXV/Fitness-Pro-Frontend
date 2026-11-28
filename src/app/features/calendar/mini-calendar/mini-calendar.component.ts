@@ -1,6 +1,7 @@
 // src/app/calendar/mini-calendar/mini-calendar.component.ts - FIXED VERSION
 import { Component, OnInit, OnDestroy, Output, EventEmitter, Input, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { FormsModule } from '@angular/forms';
 import { Subject, of } from 'rxjs';
 import { takeUntil, catchError, debounceTime } from 'rxjs/operators';
@@ -45,7 +46,7 @@ interface DayStats {
 @Component({
   selector: 'app-mini-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule, IconComponent],
+  imports: [LoadingStateComponent, CommonModule, FormsModule, IconComponent],
   templateUrl: './mini-calendar.component.html',
   styleUrls: ['./mini-calendar.component.scss']
 })

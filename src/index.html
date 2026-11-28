@@ -16,6 +16,33 @@
     } catch {}
   </script>
 
+  <style>
+    :root { --boot-canvas: #0e100e; --boot-ink: #f4f6f2; --boot-accent: #c5ff3d; }
+    :root[data-theme="light"] { --boot-canvas: #f7f8f6; --boot-ink: #171a16; --boot-accent: #315719; }
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme]) { --boot-canvas: #f7f8f6; --boot-ink: #171a16; --boot-accent: #315719; }
+    }
+    .fp-boot {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      gap: 12px;
+      background: var(--boot-canvas);
+      color: var(--boot-ink);
+      font: 500 14px system-ui, sans-serif;
+    }
+    .fp-boot-brand { display: flex; align-items: center; gap: 9px; font-size: 23px; letter-spacing: -.045em; }
+    .fp-boot-brand svg { width: 34px; height: 34px; padding: 6px; border-radius: 8px; background: #c5ff3d; color: #19220e; }
+    .fp-boot-brand strong span { color: var(--boot-accent); }
+    .fp-boot-mark { width: 26px; height: 3px; border-radius: 2px; background: var(--boot-accent); }
+    @media (prefers-reduced-motion: no-preference) {
+      .fp-boot-mark { animation: fp-boot-activity 900ms ease-in-out 150ms infinite alternate !important; }
+    }
+    @keyframes fp-boot-activity { from { scale: .42 1; } to { scale: 1 1; } }
+  </style>
+
   <!-- PWA -->
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#0e100e">
@@ -50,6 +77,17 @@
   </script>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="fp-boot" role="status">
+      <span class="fp-boot-brand" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12h4l3-8 5 16 3-8h5"></path>
+        </svg>
+        <strong>Fitness<span>Pro</span></strong>
+      </span>
+      <span class="fp-boot-mark" aria-hidden="true"></span>
+      <span>Ouverture de FitnessPro…</span>
+    </div>
+  </app-root>
 </body>
 </html>

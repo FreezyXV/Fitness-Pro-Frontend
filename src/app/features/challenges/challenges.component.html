@@ -597,7 +597,7 @@
         </div>
         <div class="modal-footer form-actions">
             <button type="button" class="btn btn-outline" (click)="closeCreateModal()">Annuler</button>
-            <button type="submit" class="btn btn-primary" [disabled]="challengeForm.invalid || isCreating">
+            <button type="submit" class="btn btn-primary fp-pending" [disabled]="challengeForm.invalid || isCreating" [attr.aria-busy]="isCreating ? 'true' : null">
               <span *ngIf="!isCreating">Créer le défi</span>
               <span *ngIf="isCreating">Création en cours...</span>
             </button>

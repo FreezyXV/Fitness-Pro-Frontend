@@ -9,6 +9,7 @@ import {
   ElementRef,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, BehaviorSubject, merge, timer } from 'rxjs';
@@ -39,7 +40,7 @@ interface UIState {
 @Component({
   selector: 'app-exercises',
   standalone: true,
-  imports: [CommonModule, FormsModule, ExerciseCardComponent, IconComponent],
+  imports: [LoadingStateComponent, CommonModule, FormsModule, ExerciseCardComponent, IconComponent],
   templateUrl: './exercises.component.html',
   styleUrls: ['./exercises.component.scss'],
 })

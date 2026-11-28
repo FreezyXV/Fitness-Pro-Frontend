@@ -67,14 +67,8 @@
     <div class="content-grid" [class.is-week]="currentView === 'week'">
       <!-- Calendar Section -->
       <div class="calendar-section">
-        <!-- Loading State -->
-        <div class="loading-state" *ngIf="isLoading">
-          <div class="loading-spinner"></div>
-          <p>Chargement du calendrier...</p>
-        </div>
-
         <!-- Month View -->
-        <div class="calendar-view month-view" *ngIf="currentView === 'month' && !isLoading">
+        <div class="calendar-view month-view" *ngIf="currentView === 'month'">
           <!-- Calendar Header -->
           <div class="calendar-header">
             <div class="day-header" *ngFor="let dayName of dayNames">
@@ -127,7 +121,7 @@
           </div>
         </div>
 
-        <section class="week-planner" *ngIf="currentView === 'week' && !isLoading" aria-label="Agenda de la semaine">
+        <section class="week-planner" *ngIf="currentView === 'week'" aria-label="Agenda de la semaine">
           <div class="week-layout">
             <div class="week-column" *ngFor="let day of getWeekDays(); let i = index; trackBy: trackByDate"
                  [class.is-selected]="day.isSelected">
@@ -155,7 +149,7 @@
         </section>
 
         <!-- Day View -->
-        <div class="calendar-view day-view" *ngIf="currentView === 'day' && !isLoading">
+        <div class="calendar-view day-view" *ngIf="currentView === 'day'">
           <div class="day-view-header">
             <h3 class="day-title">{{formatSelectedDate()}}</h3>
             <div class="day-stats" *ngIf="getSelectedDateEvents().length > 0">
@@ -297,7 +291,7 @@
 
   <!-- Enhanced Event Modal -->
 <dialog appDialog *ngIf="showEventModal" class="modal-overlay app-dialog" data-dialog-size="form" (dismissed)="closeEventModal()">
-  <div class="modal modal-lg" (click)="$event.stopPropagation()" [@modalAnimation]>
+  <div class="modal modal-lg" (click)="$event.stopPropagation()">
     <div class="modal-header">
         <div class="modal-title">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -399,16 +393,11 @@
 
       <div class="modal-footer">
         <div class="modal-actions">
-          <button type="button" class="btn btn-outline" (click)="closeEventModal()" [disabled]="isSaving">
+          <button type="button" class="btn btn-outline" (click)="closeEventModal()">
             Annuler
           </button>
-          <button type="submit" class="btn btn-primary" (click)="saveEvent()" [disabled]="eventForm.invalid || isSaving">
-            <div *ngIf="isSaving" class="loading-spinner"></div>
-            <span *ngIf="!isSaving">{{isEditingEvent ? 'Enregistrer les modifications' : 'Créer l\'événement'}}</span>
-            <span *ngIf="isSaving">
-              <span *ngIf="isEditingEvent">Enregistrement...</span>
-              <span *ngIf="!isEditingEvent">Création en cours...</span>
-            </span>
+          <button type="submit" class="btn btn-primary" (click)="saveEvent()" [disabled]="eventForm.invalid">
+            {{ isEditingEvent ? 'Enregistrer les modifications' : 'Créer l’événement' }}
           </button>
         </div>
       </div>

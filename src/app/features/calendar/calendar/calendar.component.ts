@@ -1,11 +1,10 @@
 // Enhanced Calendar Component with Improved UX/UI
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { Subject, takeUntil, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
-import { trigger, state, style, animate, transition } from '@angular/animations';
 import { IconComponent } from '@app/shared/components/icon/icon.component';
 
 // Mock interfaces for standalone functionality
@@ -81,30 +80,6 @@ const weekdayDateFormat = new Intl.DateTimeFormat('fr-FR', {
   imports: [DialogDirective, CommonModule, FormsModule, ReactiveFormsModule, RouterModule, IconComponent],
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.scss'],
-  animations: [
-    trigger('modalAnimation', [
-      transition(':enter', [
-        style({ transform: 'scale(0.9)', opacity: 0 }),
-        animate(
-          '0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-          style({ transform: 'scale(1)', opacity: 1 })
-        ),
-      ]),
-      transition(':leave', [
-        animate('0.2s ease-in', style({ transform: 'scale(0.9)', opacity: 0 })),
-      ]),
-    ]),
-    trigger('overlayAnimation', [
-      state('void', style({ opacity: 0 })),
-      state('*', style({ opacity: 1 })),
-      transition('void => *', [
-        animate('0.4s ease-out')
-      ]),
-      transition('* => void', [
-        animate('0.3s ease-in')
-      ])
-    ])
-  ]
 })
 export class CalendarComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
@@ -129,8 +104,6 @@ export class CalendarComponent implements OnInit, OnDestroy {
   showEventModal = false;
   isEditingEvent = false;
   currentEvent: CalendarTask | null = null;
-  isSaving = false;
-  isLoading = false;
   draggedEvent: CalendarTask | null = null;
 
   // Forms
@@ -149,16 +122,13 @@ export class CalendarComponent implements OnInit, OnDestroy {
     completedEvents: 0
   };
 
-  constructor(
-    private fb: FormBuilder,
-    private cdr: ChangeDetectorRef
-  ) {
+  constructor(private fb: FormBuilder) {
     this.initializeForm();
     this.generateMockData();
   }
 
   ngOnInit(): void {
-    this.loadData();
+    this.calculateStats();
     this.buildCalendarViews();
   }
 
@@ -301,17 +271,6 @@ export class CalendarComponent implements OnInit, OnDestroy {
       { id: 4, name: 'Yoga Flow', duration_minutes: 30, difficulty: 'Facile' },
       { id: 5, name: 'CrossFit WOD', duration_minutes: 50, difficulty: 'Difficile' }
     ];
-  }
-
-  private loadData(): void {
-    this.isLoading = true;
-    // Simulate API loading
-    setTimeout(() => {
-      this.calculateStats();
-      this.buildCalendarViews();
-      this.isLoading = false;
-      this.cdr.detectChanges();
-    }, 500);
   }
 
   // =============================================
@@ -461,21 +420,14 @@ export class CalendarComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.isSaving = true;
     const formValue = this.eventForm.value;
+    if (this.isEditingEvent && this.currentEvent) {
+      this.updateEvent(formValue);
+    } else {
+      this.createEvent(formValue);
+    }
 
-    // Simulate API call delay
-    setTimeout(() => {
-      if (this.isEditingEvent && this.currentEvent) {
-        this.updateEvent(formValue);
-      } else {
-        this.createEvent(formValue);
-      }
-
-      this.handleSaveSuccess(
-        this.isEditingEvent ? 'Événement mis à jour avec succès' : 'Événement créé avec succès'
-      );
-    }, 800);
+    this.closeEventModal();
   }
 
   private createEvent(formValue: any): void {
@@ -545,12 +497,6 @@ export class CalendarComponent implements OnInit, OnDestroy {
     this.showEventModal = false;
     this.currentEvent = null;
     this.resetEventForm();
-    this.isSaving = false;
-  }
-
-  private handleSaveSuccess(message: string): void {
-    this.isSaving = false;
-    this.closeEventModal();
   }
 
   // =============================================

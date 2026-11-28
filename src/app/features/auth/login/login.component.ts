@@ -20,6 +20,7 @@ import { IconComponent } from '@app/shared/components/icon/icon.component';
 export class LoginComponent implements OnInit, OnDestroy {
   loginForm: FormGroup;
   isLoading = false;
+  isGuestLoading = false;
   errorMessage = '';
   returnUrl = '/dashboard';
   showPassword = false;
@@ -98,6 +99,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   onSubmit(): void {
+    if (this.isLoading) return;
     if (this.loginForm.invalid) {
       this.markAllFieldsAsTouched();
       return;
@@ -210,7 +212,9 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   onGuestLogin(): void {
+    if (this.isLoading) return;
     this.isLoading = true;
+    this.isGuestLoading = true;
     this.errorMessage = '';
 
     console.log('🔐 LoginComponent: Attempting guest login');
@@ -219,6 +223,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.authService.guestLogin().subscribe({
         next: (authResponse) => {
           this.isLoading = false;
+          this.isGuestLoading = false;
           console.log('✅ LoginComponent: Guest login successful');
 
           // Immediate navigation after successful guest login
@@ -226,6 +231,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           this.isLoading = false;
+          this.isGuestLoading = false;
           this.errorMessage = this.getErrorMessage(error);
           console.error('❌ LoginComponent: Guest login error:', error);
         }

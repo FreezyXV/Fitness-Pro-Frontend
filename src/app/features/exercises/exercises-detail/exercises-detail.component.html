@@ -66,14 +66,8 @@
             <h2 class="section-title">
               Démonstration vidéo
             </h2>
-            <div class="video-status" *ngIf="exercise.videoUrl && (videoError || videoLoading)">
-              <div class="status-indicator" 
-                   [class.error]="videoError" 
-                   [class.loading]="videoLoading"
-                   [class.success]="!videoError && !videoLoading && hasVideo">
-                <span *ngIf="videoError">Erreur de lecture</span>
-                <span *ngIf="videoLoading">Chargement…</span>
-              </div>
+            <div class="video-status" *ngIf="exercise.videoUrl && videoError">
+              <span class="status-indicator error">Erreur de lecture</span>
             </div>
           </div>
 
@@ -101,10 +95,7 @@
                        [attr.aria-label]="'Démonstration vidéo de ' + exercise.name">
                 </video>
 
-                <div class="loading-overlay" *ngIf="videoLoading">
-                  <div class="loading-spinner"></div>
-                  <p>Chargement de la vidéo...</p>
-                </div>
+                <app-loading-state label="Chargement de la vidéo…" class="fp-media-status" *ngIf="videoLoading" />
               </div>
             </ng-container>
 
@@ -262,19 +253,7 @@
 
 <!-- Loading Template -->
 <ng-template #loadingTemplate>
-  <div class="loading-container">
-    <div class="loading-content">
-      <div class="loading-animation">
-        <div class="loading-spinner"></div>
-      </div>
-      <p class="loading-text">Chargement de l'exercice...</p>
-      <div class="loading-progress" *ngIf="loadingProgress > 0">
-        <div class="progress-track"></div>
-        <div class="progress-fill" [style.width.%]="loadingProgress"></div>
-        <span class="progress-text">{{ loadingProgress | number:'1.0-0' }}%</span>
-      </div>
-    </div>
-  </div>
+  <app-loading-state layout="detail" label="Chargement de l’exercice…" *ngIf="isLoading" />
 </ng-template>
 
 <!-- Error State -->

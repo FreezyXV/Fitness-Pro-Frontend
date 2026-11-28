@@ -2,6 +2,7 @@
 import { Component, OnInit, OnDestroy, HostListener, Injector, afterNextRender, inject } from '@angular/core';
 import { ConfirmationService } from '@app/shared/components/confirmation/confirmation.service';
 import { CommonModule, DOCUMENT } from '@angular/common';
+import { LoadingStateComponent } from '@app/shared/components/loading-state/loading-state.component';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, AbstractControl } from '@angular/forms';
 import { Subject, takeUntil, of, catchError } from 'rxjs';
 import { Router } from '@angular/router';
@@ -82,7 +83,7 @@ import { ReminderService, ReminderSettings } from '@core/services/reminder.servi
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [LoadingStateComponent, CommonModule, ReactiveFormsModule],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
@@ -111,6 +112,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
   ] as const;
   editMode = false;
   isLoading = false;
+  isLoadingProfile = false;
   showSuccessMessage = false;
   successMessage = '';
   errorMessage = '';
@@ -200,7 +202,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown', ['$event'])
   onKeyDown(event: KeyboardEvent): void {
-    if (this.confirmation.request()) return;
+    if (this.confirmation.request() || this.isLoading) return;
     // Handle keyboard shortcuts
     if (event.ctrlKey || event.metaKey) {
       switch (event.key) {
@@ -273,6 +275,7 @@ export class ProfileComponent implements OnInit, OnDestroy {
 
   private loadUserProfile(): void {
     this.isLoading = true;
+    this.isLoadingProfile = true;
 
     this.userService.getProfile()
       .pipe(takeUntil(this.destroy$))
@@ -282,10 +285,12 @@ export class ProfileComponent implements OnInit, OnDestroy {
           this.user = user;
           this.populateForms();
           this.isLoading = false;
+          this.isLoadingProfile = false;
         },
         error: (error) => {
           console.error('Failed to load profile:', error);
           this.isLoading = false;
+          this.isLoadingProfile = false;
           this.showError('Le profil n’a pas pu être chargé.');
         }
       });
@@ -573,6 +578,7 @@ getBMIPosition(): number {
   // =============================================
 
   savePersonalInfo(): void {
+    if (this.isLoading) return;
     if (this.personalForm.invalid) {
       this.markFormGroupTouched(this.personalForm);
       this.showError('Veuillez corriger les erreurs dans le formulaire');
@@ -646,6 +652,7 @@ getBMIPosition(): number {
   }
 
   saveHealthInfo(): void {
+    if (this.isLoading) return;
     if (this.healthForm.invalid) {
       this.markFormGroupTouched(this.healthForm);
       this.showError('Veuillez corriger les erreurs dans le formulaire');
@@ -688,6 +695,7 @@ getBMIPosition(): number {
   }
 
   changePassword(): void {
+    if (this.isLoading) return;
     if (this.passwordForm.invalid) {
       this.markFormGroupTouched(this.passwordForm);
       this.showError('Veuillez corriger les erreurs dans le formulaire');
@@ -825,6 +833,7 @@ getBMIPosition(): number {
   // =============================================
 
   exportData(): void {
+    if (this.isLoading) return;
     this.isLoading = true;
 
     setTimeout(() => {

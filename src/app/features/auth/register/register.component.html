@@ -166,8 +166,8 @@
       <button
         type="submit"
         [disabled]="registerForm.invalid || isLoading"
-        [class.loading]="isLoading"
-        class="submit-btn">
+        [attr.aria-busy]="isLoading ? 'true' : null"
+        class="submit-btn fp-pending">
         {{ isLoading ? 'Création en cours...' : 'Créer mon compte' }}
       </button>
     </form>

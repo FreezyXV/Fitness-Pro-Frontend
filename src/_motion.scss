@@ -1,0 +1,88 @@
+@use 'variables' as *;
+
+:root {
+  --fp-motion-feedback: 130ms;
+  --fp-motion-enter: 170ms;
+  --fp-motion-ease: cubic-bezier(.2, .7, .25, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fp-activity::after {
+    animation: fp-activity 900ms var(--fp-motion-ease) 200ms infinite alternate !important;
+  }
+
+  .fp-route-indicator::after {
+    animation: fp-route-progress 850ms var(--fp-motion-ease) infinite alternate !important;
+  }
+
+  .fp-media-status {
+    animation: fp-media-in var(--fp-motion-feedback) ease 160ms backwards !important;
+  }
+
+  button.fp-pending[aria-busy='true']::after {
+    transform-origin: left;
+    animation: fp-pending 850ms var(--fp-motion-ease) infinite alternate !important;
+  }
+
+  .loading-spinner,
+  .loading::after {
+    animation: spin 0.7s linear infinite !important;
+  }
+
+  router-outlet + :not(app-layout),
+  .fp-feedback-enter {
+    animation: fp-content-in var(--fp-motion-enter) var(--fp-motion-ease) !important;
+  }
+
+  dialog:is(.app-dialog, .mobile-nav-sheet)[open]::backdrop {
+    animation: fp-content-in var(--fp-motion-enter) var(--fp-motion-ease) !important;
+  }
+
+  dialog.app-dialog[open] > :is(.modal, .modal-content),
+  dialog.mobile-nav-sheet[open],
+  .filters-card.mobile-open {
+    animation: fp-panel-in var(--fp-motion-enter) var(--fp-motion-ease) !important;
+  }
+
+  :is(.workspace-button, .sidebar-nav a, .bottom-nav .tab, .profile-navigation button,
+      .appearance-options button, .journal-navigation button, .week-date, .week-entry,
+      .workout-exercise-row, .movement-step, .auth-layout button, .exercise-tools button):not(:disabled) {
+    transition: background-color var(--fp-motion-feedback) ease,
+                border-color var(--fp-motion-feedback) ease,
+                color var(--fp-motion-feedback) ease !important;
+  }
+
+  :is(.ob-progress-fill, .session .progress-fill, .movement-progress > span) {
+    transition: width 180ms var(--fp-motion-ease) !important;
+  }
+}
+
+@keyframes fp-content-in {
+  from { opacity: .85; }
+  to { opacity: 1; }
+}
+
+@keyframes fp-panel-in {
+  from { opacity: .8; translate: 0 5px; }
+  to { opacity: 1; translate: 0; }
+}
+
+@keyframes fp-media-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fp-activity {
+  from { transform: translateX(0); }
+  to { transform: translateX(13px); }
+}
+
+@keyframes fp-route-progress {
+  from { transform: translateX(0); }
+  to { transform: translateX(180%); }
+}
+
+@keyframes fp-pending {
+  from { transform: scaleX(.28); }
+  to { transform: scaleX(1); }
+}
